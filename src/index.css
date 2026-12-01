@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-obsidian: #080808;
+  --color-obsidian-soft: #111111;
+  --color-obsidian-surface: #191919;
+  --color-ember: #FF5A1F;
+  --color-ember-light: #FF8A45;
+  --color-ink: #F5F5F5;
+  --color-ink-muted: #929292;
+}
+
+@layer base {
+  html {
+    background-color: #080808;
+    color: #F5F5F5;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: #080808;
+    color: #F5F5F5;
+    overflow-x: hidden;
+    letter-spacing: 0.01em;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #FF5A1F;
+    outline-offset: 3px;
+  }
+}
+
+/* Custom subtle film grain overlay */
+.grain-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Editorial clip-path reveal utility */
+.reveal-mask {
+  overflow: hidden;
+}
+
+/* Accent gradient text strictly for focused editorial accents */
+.text-ember-gradient {
+  background: linear-gradient(110deg, #FF5A1F 0%, #FF8A45 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Smooth hairline scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080808;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #262626;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF5A1F;
+}
+
+/* Hide custom cursor on touch/coarse devices */
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .custom-cursor-layer {
+    display: none !important;
+  }
+}
+
+/* Marquee animation for subtle editorial divider */
+@keyframes editorial-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-editorial-marquee {
+  animation: editorial-marquee 32s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-editorial-marquee {
+    animation: none;
+  }
+}

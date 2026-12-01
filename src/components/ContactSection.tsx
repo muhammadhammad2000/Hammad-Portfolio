@@ -1,0 +1,442 @@
+import { useEffect, useState } from 'react';
+import {
+  ArrowUp,
+  ArrowUpRight,
+  CheckCircle2,
+  AlertCircle,
+  Copy,
+  Check,
+  Send,
+} from 'lucide-react';
+import { BRAND, PROJECT_TYPES } from '../data/portfolioData';
+
+interface ContactSectionProps {
+  prefilledTopic: string | null;
+  onBackToTop: () => void;
+}
+
+interface FormValues {
+  name: string;
+  email: string;
+  projectType: string;
+  message: string;
+}
+
+interface FormErrors {
+  name?: string;
+  email?: string;
+  projectType?: string;
+  message?: string;
+}
+
+export default function ContactSection({
+  prefilledTopic,
+  onBackToTop,
+}: ContactSectionProps) {
+  const [values, setValues] = useState<FormValues>({
+    name: '',
+    email: '',
+    projectType: PROJECT_TYPES[0],
+    message: '',
+  });
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  useEffect(() => {
+    if (!prefilledTopic) return;
+    setValues((prev) => ({
+      ...prev,
+      projectType:
+        PROJECT_TYPES.find((t) =>
+          t.toLowerCase().includes(prefilledTopic.toLowerCase().split(' ')[0])
+        ) ?? prev.projectType,
+      message:
+        prev.message.trim().length === 0
+          ? `Hi Hammad, I'd like to discuss a project related to ${prefilledTopic}.`
+          : prev.message,
+    }));
+  }, [prefilledTopic]);
+
+  const validate = (data: FormValues): FormErrors => {
+    const next: FormErrors = {};
+    if (data.name.trim().length < 2) {
+      next.name = 'Please enter your name (at least 2 characters).';
+    }
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(data.email.trim())) {
+      next.email = 'Please provide a valid email address.';
+    }
+    if (!data.projectType.trim()) {
+      next.projectType = 'Please select a project type.';
+    }
+    if (data.message.trim().length < 15) {
+      next.message = 'Please share a brief overview of your project (at least 15 characters).';
+    }
+    return next;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const validationErrors = validate(values);
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) {
+      setStatus('error');
+      setStatusMessage('Please review the highlighted fields before sending.');
+      return;
+    }
+
+    setStatus('submitting');
+    setStatusMessage('');
+
+    const endpoint = BRAND.contact.formEndpoint.trim();
+    if (endpoint) {
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(values),
+        });
+        if (!res.ok) throw new Error('Submission failed');
+        setStatus('success');
+        setStatusMessage(
+          `Thank you, ${values.name.trim()}. Your inquiry has been transmitted and Hammad will respond shortly.`
+        );
+        setValues({
+          name: '',
+          email: '',
+          projectType: PROJECT_TYPES[0],
+          message: '',
+        });
+        return;
+      } catch {
+        setStatus('error');
+        setStatusMessage(
+          'Unable to reach the configured form endpoint. Please verify your endpoint URL or reach out directly via email.'
+        );
+        return;
+      }
+    }
+
+    // Validated local confirmation when formEndpoint is not yet configured in portfolioData.ts
+    await new Promise((resolve) => window.setTimeout(resolve, 450));
+    setStatus('success');
+    setStatusMessage(
+      `Message validated for ${values.name.trim()}. Connect your Formspree or backend URL in src/data/portfolioData.ts (BRAND.contact.formEndpoint) to route submissions directly to your inbox.`
+    );
+    setValues({
+      name: '',
+      email: '',
+      projectType: PROJECT_TYPES[0],
+      message: '',
+    });
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(BRAND.contact.emailPlaceholder);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2200);
+    } catch {
+      setCopiedEmail(false);
+    }
+  };
+
+  return (
+    <footer
+      id="contact"
+      className="relative bg-[#080808] border-t border-white/[0.08] pt-24 sm:pt-32 lg:pt-40 pb-12 px-6 sm:px-10 lg:px-16 overflow-hidden"
+    >
+      {/* Dramatic Orange Accent Studio Lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[55vh]"
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 72% at 50% 100%, rgba(255, 90, 31, 0.22) 0%, rgba(255, 90, 31, 0.05) 45%, rgba(8, 8, 8, 0) 78%)',
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1260px]">
+        {/* Dramatic Closing Headline */}
+        <div className="border-b border-white/[0.08] pb-14 lg:pb-20">
+          <p className="font-mono text-xs tracking-[0.22em] uppercase text-[#FF8A45] mb-6">
+            08 — Contact
+          </p>
+
+          <h2 className="font-display font-extrabold tracking-[-0.04em] leading-[0.94] text-[#F5F5F5] text-[clamp(2.5rem,6.5vw,5.6rem)]">
+            HAVE A PROJECT
+            <br />
+            IN MIND?
+            <br />
+            <span className="text-ember-gradient">LET&apos;S BUILD</span>
+            <br />
+            <span className="text-ember-gradient">SOMETHING GREAT.</span>
+          </h2>
+
+          <p className="mt-8 max-w-xl text-base sm:text-lg leading-relaxed text-[#B3B3B3]">
+            Have an idea, a project, or an interesting challenge? Let&apos;s turn it into something
+            meaningful.
+          </p>
+        </div>
+
+        {/* Contact Grid: Validated Form + Editable Direct Details */}
+        <div className="mt-14 lg:mt-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          {/* Interactive Contact Form */}
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="lg:col-span-7 space-y-6"
+            aria-label="Project inquiry form"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+                >
+                  Name *
+                </label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  autoComplete="name"
+                  value={values.name}
+                  onChange={(e) => {
+                    setValues((prev) => ({ ...prev, name: e.target.value }));
+                    if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                  }}
+                  placeholder="Your full name"
+                  aria-invalid={Boolean(errors.name)}
+                  className={`w-full border bg-[#111111] px-4 py-3.5 text-sm text-[#F5F5F5] placeholder:text-[#666666] transition-colors focus:border-[#FF5A1F] focus:outline-none ${
+                    errors.name ? 'border-red-500/80' : 'border-white/[0.12]'
+                  }`}
+                />
+                {errors.name && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{errors.name}</span>
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-email"
+                  className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+                >
+                  Email *
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  autoComplete="email"
+                  value={values.email}
+                  onChange={(e) => {
+                    setValues((prev) => ({ ...prev, email: e.target.value }));
+                    if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                  }}
+                  placeholder="you@domain.com"
+                  aria-invalid={Boolean(errors.email)}
+                  className={`w-full border bg-[#111111] px-4 py-3.5 text-sm text-[#F5F5F5] placeholder:text-[#666666] transition-colors focus:border-[#FF5A1F] focus:outline-none ${
+                    errors.email ? 'border-red-500/80' : 'border-white/[0.12]'
+                  }`}
+                />
+                {errors.email && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{errors.email}</span>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="contact-type"
+                className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+              >
+                Project Type *
+              </label>
+              <select
+                id="contact-type"
+                value={values.projectType}
+                onChange={(e) => setValues((prev) => ({ ...prev, projectType: e.target.value }))}
+                className="w-full border border-white/[0.12] bg-[#111111] px-4 py-3.5 text-sm text-[#F5F5F5] transition-colors focus:border-[#FF5A1F] focus:outline-none"
+              >
+                {PROJECT_TYPES.map((type) => (
+                  <option key={type} value={type} className="bg-[#111111] text-[#F5F5F5]">
+                    {type}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="contact-message"
+                className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+              >
+                Message *
+              </label>
+              <textarea
+                id="contact-message"
+                rows={5}
+                value={values.message}
+                onChange={(e) => {
+                  setValues((prev) => ({ ...prev, message: e.target.value }));
+                  if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
+                }}
+                placeholder="Tell me about your goals, timeline, and what you want to build..."
+                aria-invalid={Boolean(errors.message)}
+                className={`w-full border bg-[#111111] px-4 py-3.5 text-sm leading-relaxed text-[#F5F5F5] placeholder:text-[#666666] transition-colors focus:border-[#FF5A1F] focus:outline-none resize-y ${
+                  errors.message ? 'border-red-500/80' : 'border-white/[0.12]'
+                }`}
+              />
+              {errors.message && (
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-red-400">
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  <span>{errors.message}</span>
+                </p>
+              )}
+            </div>
+
+            {status === 'success' && (
+              <div
+                role="status"
+                className="flex items-start gap-3 border border-[#FF5A1F]/40 bg-[#14110F] p-4 text-sm text-[#F5F5F5]"
+              >
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5A1F]" />
+                <span>{statusMessage}</span>
+              </div>
+            )}
+
+            {status === 'error' && statusMessage && (
+              <div
+                role="alert"
+                className="flex items-start gap-3 border border-red-500/40 bg-red-950/20 p-4 text-sm text-red-200"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                <span>{statusMessage}</span>
+              </div>
+            )}
+
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+              <button
+                type="submit"
+                disabled={status === 'submitting'}
+                data-cursor="SEND"
+                className="inline-flex items-center gap-3 bg-[#FF5A1F] px-8 py-4 text-xs font-semibold tracking-[0.22em] uppercase text-[#080808] transition-colors hover:bg-[#FF8A45] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>{status === 'submitting' ? 'Sending...' : 'Send Message'}</span>
+                <Send className="h-3.5 w-3.5" />
+              </button>
+
+              <span className="text-xs text-[#737373]">
+                Supports Formspree / REST API endpoint via <code className="font-mono text-[#A3A3A3]">portfolioData.ts</code>
+              </span>
+            </div>
+          </form>
+
+          {/* Direct Contact & Editable Social Directory */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-10 border-t lg:border-t-0 lg:border-l border-white/[0.08] pt-10 lg:pt-0 lg:pl-12">
+            <div className="space-y-10">
+              <div>
+                <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#929292]">
+                  Direct Email (Editable Placeholder)
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#F5F5F5] break-all">
+                    {BRAND.contact.emailPlaceholder}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    className="inline-flex items-center gap-1.5 border border-white/[0.14] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C8C8C8] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors cursor-pointer"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#FF5A1F]" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p className="mt-2 text-xs text-[#737373]">
+                  Replace with your live email inside <code className="font-mono">src/data/portfolioData.ts</code>.
+                </p>
+              </div>
+
+              <div>
+                <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#929292] mb-4">
+                  Social Profiles (Editable Placeholders)
+                </p>
+                <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                  {BRAND.contact.socials.map((social) => (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      onClick={(e) => {
+                        if (social.isPlaceholder) {
+                          e.preventDefault();
+                          document.getElementById('contact-name')?.focus();
+                        }
+                      }}
+                      className="group flex items-center justify-between py-3.5 text-sm transition-colors hover:text-[#FF5A1F]"
+                    >
+                      <span className="font-medium text-[#F5F5F5] group-hover:text-[#FF8A45]">
+                        {social.label}
+                      </span>
+                      <span className="inline-flex items-center gap-2 font-mono text-xs text-[#8A8A8A] group-hover:text-[#F5F5F5]">
+                        <span>{social.handle}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-[#929292]">
+              <div>
+                <p className="text-[#F5F5F5] font-medium">{BRAND.availability}</p>
+                <p className="mt-1">{BRAND.location} · Remote Worldwide</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={onBackToTop}
+                data-cursor="TOP"
+                aria-label="Back to top"
+                className="group inline-flex items-center gap-2.5 border border-white/[0.14] px-4 py-3 font-mono text-[11px] tracking-[0.18em] uppercase text-[#F5F5F5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>Back to Top</span>
+                <ArrowUp className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Minimal Restrained Footer Line */}
+        <div className="mt-20 border-t border-white/[0.08] pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#737373]">
+          <p>
+            © {new Date().getFullYear()} {BRAND.name} — {BRAND.role}. All rights reserved.
+          </p>
+          <p className="font-mono tracking-[0.14em] uppercase text-[#8A8A8A]">
+            Designed &amp; Engineered for Modern Web Experiences
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
