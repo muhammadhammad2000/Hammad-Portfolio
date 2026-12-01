@@ -3,6 +3,13 @@
  * Update images, metrics, projects, journal entries, and contact details here.
  */
 
+import aboutPortraitImg from '../assets/images/about_creative_developer_1796065759247.jpg';
+import corporatePlatformImg from '../assets/images/work_corporate_platform_1796065761172.jpg';
+import ecommerceStorefrontImg from '../assets/images/work_ecommerce_storefront_1796065762064.jpg';
+import creativeLandingImg from '../assets/images/work_creative_landing_1796065761901.jpg';
+import wordpressStudioImg from '../assets/images/work_wordpress_studio_1796065762692.jpg';
+import interactiveWebglImg from '../assets/images/work_interactive_webgl_1796065763332.jpg';
+
 export interface StatMetric {
   id: string;
   label: string;
@@ -83,7 +90,7 @@ export const BRAND = {
   location: 'Pakistan',
   availability: 'Available for freelance projects',
   introStatus: 'Available for Projects',
-  aboutPortrait: '/src/assets/images/about_creative_developer_1796065759247.jpg',
+  aboutPortrait: aboutPortraitImg,
   aboutPortraitAlt:
     'Creative web developer working at a dark studio desk illuminated by warm burnt-orange rim lighting',
   /** Update with your real email address and social URLs */
@@ -217,7 +224,7 @@ export const PROJECTS: ProjectItem[] = [
       'A structured, high-contrast corporate digital presence engineered for clarity, responsive precision, and executive storytelling.',
     fullDescription:
       'Designed and built to present complex organizational services with editorial restraint. The layout pairs bold architectural typography with clear navigation pathways, fast-loading responsive templates, and clean modular sections that scale effortlessly as the company grows.',
-    image: '/src/assets/images/work_corporate_platform_1796065761172.jpg',
+    image: corporatePlatformImg,
     imageAlt: 'Dark architectural corporate website presented on a floating obsidian studio display',
     technologies: ['HTML5', 'CSS3', 'JavaScript', 'Responsive Design', 'GSAP'],
     deliverables: [
@@ -240,7 +247,7 @@ export const PROJECTS: ProjectItem[] = [
       'A refined WooCommerce shopping experience emphasizing product presentation, intuitive discovery, and smooth checkout flows.',
     fullDescription:
       'Crafted as a dark-studio digital storefront where hardware and physical products take center stage. Custom product galleries, attribute filtering, responsive drawer navigation, and streamlined WooCommerce templates work together to keep focus on the catalog.',
-    image: '/src/assets/images/work_ecommerce_storefront_1796065762064.jpg',
+    image: ecommerceStorefrontImg,
     imageAlt: 'Dark minimalist e-commerce storefront showcasing matte black audio hardware',
     technologies: ['WordPress', 'WooCommerce', 'PHP', 'CSS3', 'JavaScript'],
     deliverables: [
@@ -263,7 +270,7 @@ export const PROJECTS: ProjectItem[] = [
       'A focused product-launch landing experience combining expressive typography, scroll choreography, and dramatic dark-mode art direction.',
     fullDescription:
       'Engineered to build anticipation from the first scroll frame. Oversized geometric headlines, warm accent lighting, and GSAP ScrollTrigger timelines choreograph each reveal so visitors absorb the product story without visual clutter.',
-    image: '/src/assets/images/work_creative_landing_1796065761901.jpg',
+    image: creativeLandingImg,
     imageAlt: 'Interactive dark-mode creative product launch landing page on a wide studio screen',
     technologies: ['HTML5', 'CSS3', 'JavaScript', 'GSAP', 'Website Optimization'],
     deliverables: [
@@ -286,7 +293,7 @@ export const PROJECTS: ProjectItem[] = [
       'A bespoke studio website built on WordPress and Elementor with custom dynamic templates and clean editorial craftsmanship.',
     fullDescription:
       'Bridging creative studio aesthetics with effortless content management. Custom global design tokens, dynamic portfolio post types, and tailored Elementor components allow the site owner to publish new case studies in minutes while preserving disciplined spacing and typography.',
-    image: '/src/assets/images/work_wordpress_studio_1796065762692.jpg',
+    image: wordpressStudioImg,
     imageAlt: 'Bespoke WordPress architecture studio website displayed on a matte dark monitor',
     technologies: ['WordPress', 'Elementor', 'PHP', 'Responsive Design', 'Website Optimization'],
     deliverables: [
@@ -309,7 +316,7 @@ export const PROJECTS: ProjectItem[] = [
       'An experimental browser experience uniting spatial 3D visuals, tactile pointer interactions, and cinematic pacing.',
     fullDescription:
       'Created to explore how sculptural 3D geometry and editorial typography can coexist seamlessly in the browser. Pointer-reactive parallax, subtle depth lighting, and synchronized smooth scrolling turn a standard web showcase into an immersive digital exhibition.',
-    image: '/src/assets/images/work_interactive_webgl_1796065763332.jpg',
+    image: interactiveWebglImg,
     imageAlt: 'Curved dark gallery screen displaying an interactive 3D geometric monolith with ember light rays',
     technologies: ['JavaScript', 'GSAP', 'HTML5', 'CSS3', 'Git'],
     deliverables: [
