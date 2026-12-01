@@ -3,12 +3,13 @@
  * Update images, metrics, projects, journal entries, and contact details here.
  */
 
-import aboutPortraitImg from '../assets/images/about_creative_developer_1796065759247.jpg';
 import corporatePlatformImg from '../assets/images/work_corporate_platform_1796065761172.jpg';
 import ecommerceStorefrontImg from '../assets/images/work_ecommerce_storefront_1796065762064.jpg';
 import creativeLandingImg from '../assets/images/work_creative_landing_1796065761901.jpg';
 import wordpressStudioImg from '../assets/images/work_wordpress_studio_1796065762692.jpg';
 import interactiveWebglImg from '../assets/images/work_interactive_webgl_1796065763332.jpg';
+
+const PROFILE_PORTRAIT_URL = `${import.meta.env.BASE_URL}assets/aistudio/f1c658c7-916f-4b6f-be3b-90f07eca1760_c5ac4994.jpg`;
 
 export interface StatMetric {
   id: string;
@@ -90,13 +91,13 @@ export const BRAND = {
   location: 'Pakistan',
   availability: 'Available for freelance projects',
   introStatus: 'Available for Projects',
-  aboutPortrait: aboutPortraitImg,
-  aboutPortraitAlt:
-    'Creative web developer working at a dark studio desk illuminated by warm burnt-orange rim lighting',
-  /** Update with your real email address and social URLs */
+  aboutPortrait: PROFILE_PORTRAIT_URL,
+  aboutPortraitAlt: 'Hammad — Creative Web Developer monochrome studio portrait',
   contact: {
-    emailPlaceholder: 'hello@hammad-dev.example',
-    isPlaceholderEmail: true,
+    email: 'Hammaddeveloper2000@gmail.com',
+    emailHref: 'mailto:Hammaddeveloper2000@gmail.com',
+    phone: '+92 316 2934207',
+    phoneHref: 'tel:+923162934207',
     /**
      * FORM INTEGRATION:
      * To send submissions to a real inbox or backend, set `formEndpoint`
@@ -105,10 +106,24 @@ export const BRAND = {
      */
     formEndpoint: '',
     socials: [
-      { label: 'GitHub', handle: 'github.com/your-username', href: '#contact', isPlaceholder: true },
-      { label: 'LinkedIn', handle: 'linkedin.com/in/your-profile', href: '#contact', isPlaceholder: true },
-      { label: 'Dribbble', handle: 'dribbble.com/your-profile', href: '#contact', isPlaceholder: true },
-      { label: 'X / Twitter', handle: 'x.com/your-handle', href: '#contact', isPlaceholder: true },
+      {
+        id: 'behance' as const,
+        label: 'Behance',
+        handle: 'behance.net/muhammadhammad2000',
+        href: 'https://www.behance.net/muhammadhammad2000',
+      },
+      {
+        id: 'linkedin' as const,
+        label: 'LinkedIn',
+        handle: 'linkedin.com/in/hammad-maddy',
+        href: 'https://www.linkedin.com/in/hammad-maddy',
+      },
+      {
+        id: 'facebook' as const,
+        label: 'Facebook',
+        handle: 'facebook.com/hammadmaddy200',
+        href: 'https://www.facebook.com/hammadmaddy200',
+      },
     ],
   },
 };

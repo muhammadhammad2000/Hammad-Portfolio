@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Mail, Phone } from 'lucide-react';
 import { ABOUT_STATS, BRAND } from '../data/portfolioData';
+import { SocialBrandIcon } from './SocialIcons';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -179,7 +181,7 @@ export default function AboutSection() {
                     loading="lazy"
                     referrerPolicy="no-referrer"
                     onError={() => setImgError(true)}
-                    className="h-full w-full object-cover object-center"
+                    className="h-full w-full object-cover object-top"
                   />
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#191919] via-[#111111] to-[#080808] p-8 text-center">
@@ -190,16 +192,58 @@ export default function AboutSection() {
                   </div>
                 )}
 
-                {/* Measured scrim for quiet caption legibility */}
+                {/* Measured scrim for crisp editorial profile bar */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/95 via-black/55 to-transparent"
                 />
-                <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between text-xs text-[#E5E5E5]">
-                  <span className="font-display font-semibold tracking-wide">Hammad</span>
-                  <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#FF8A45]">
-                    Web Developer
-                  </span>
+                <div className="absolute bottom-5 left-5 right-5 flex flex-col gap-3.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-display text-lg font-bold tracking-tight text-[#F5F5F5]">
+                      {BRAND.name}
+                    </span>
+                    <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#FF8A45]">
+                      {BRAND.role}
+                    </span>
+                  </div>
+
+                  {/* Direct clickable social & contact icons */}
+                  <div className="flex items-center justify-between gap-3 border-t border-white/[0.14] pt-3">
+                    <div className="flex items-center gap-2">
+                      {BRAND.contact.socials.map((social) => (
+                        <a
+                          key={social.id}
+                          href={social.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${BRAND.name} on ${social.label}`}
+                          title={social.label}
+                          className="flex h-9 w-9 items-center justify-center border border-white/[0.18] bg-[#080808]/80 text-[#E5E5E5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
+                        >
+                          <SocialBrandIcon platform={social.id} className="h-3.5 w-3.5" />
+                        </a>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={BRAND.contact.emailHref}
+                        aria-label={`Email ${BRAND.name} at ${BRAND.contact.email}`}
+                        title={BRAND.contact.email}
+                        className="flex h-9 w-9 items-center justify-center border border-white/[0.18] bg-[#080808]/80 text-[#E5E5E5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                      </a>
+                      <a
+                        href={BRAND.contact.phoneHref}
+                        aria-label={`Call ${BRAND.name} at ${BRAND.contact.phone}`}
+                        title={BRAND.contact.phone}
+                        className="flex h-9 w-9 items-center justify-center border border-white/[0.18] bg-[#080808]/80 text-[#E5E5E5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
+                      >
+                        <Phone className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

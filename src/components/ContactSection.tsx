@@ -7,8 +7,11 @@ import {
   Copy,
   Check,
   Send,
+  Mail,
+  Phone,
 } from 'lucide-react';
 import { BRAND, PROJECT_TYPES } from '../data/portfolioData';
+import { SocialBrandIcon } from './SocialIcons';
 
 interface ContactSectionProps {
   prefilledTopic: string | null;
@@ -43,6 +46,7 @@ export default function ContactSection({
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
     if (!prefilledTopic) return;
@@ -138,7 +142,7 @@ export default function ContactSection({
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(BRAND.contact.emailPlaceholder);
+      await navigator.clipboard.writeText(BRAND.contact.email);
       setCopiedEmail(true);
       window.setTimeout(() => setCopiedEmail(false), 2200);
     } catch {
@@ -342,64 +346,117 @@ export default function ContactSection({
             </div>
           </form>
 
-          {/* Direct Contact & Editable Social Directory */}
+          {/* Profile & Direct Contact Directory */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-10 border-t lg:border-t-0 lg:border-l border-white/[0.08] pt-10 lg:pt-0 lg:pl-12">
-            <div className="space-y-10">
-              <div>
-                <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#929292]">
-                  Direct Email (Editable Placeholder)
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#F5F5F5] break-all">
-                    {BRAND.contact.emailPlaceholder}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    aria-label="Copy email address"
-                    className="inline-flex items-center gap-1.5 border border-white/[0.14] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C8C8C8] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors cursor-pointer"
-                  >
-                    {copiedEmail ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-[#FF5A1F]" />
-                        <span>Copied</span>
-                      </>
+            <div className="space-y-9">
+              {/* Premium Circular Profile Card */}
+              <div className="flex items-center gap-5 border-b border-white/[0.08] pb-7">
+                <div className="relative shrink-0 rounded-full border border-[#FF5A1F]/55 p-1.5 bg-[#111111]">
+                  <div className="h-20 w-20 sm:h-24 sm:w-24 overflow-hidden rounded-full bg-[#191919]">
+                    {!avatarError ? (
+                      <img
+                        src={BRAND.aboutPortrait}
+                        alt={BRAND.aboutPortraitAlt}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={() => setAvatarError(true)}
+                        className="h-full w-full object-cover object-top"
+                      />
                     ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>Copy</span>
-                      </>
+                      <div className="flex h-full w-full items-center justify-center font-display text-2xl font-extrabold text-[#FF5A1F]">
+                        {BRAND.monogram}
+                      </div>
                     )}
-                  </button>
+                  </div>
                 </div>
-                <p className="mt-2 text-xs text-[#737373]">
-                  Replace with your live email inside <code className="font-mono">src/data/portfolioData.ts</code>.
-                </p>
+
+                <div className="min-w-0">
+                  <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#FF8A45]">
+                    Direct Profile
+                  </p>
+                  <h3 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#F5F5F5]">
+                    {BRAND.name}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#929292]">
+                    {BRAND.role} · {BRAND.location}
+                  </p>
+                </div>
               </div>
 
+              {/* Direct Email & Phone */}
+              <div className="space-y-6">
+                <div>
+                  <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#929292]">
+                    Email
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                    <a
+                      href={BRAND.contact.emailHref}
+                      className="inline-flex items-center gap-2.5 font-display text-lg sm:text-xl font-bold tracking-tight text-[#F5F5F5] hover:text-[#FF8A45] transition-colors break-all"
+                    >
+                      <Mail className="h-4 w-4 shrink-0 text-[#FF5A1F]" />
+                      <span>{BRAND.contact.email}</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      aria-label="Copy email address"
+                      className="inline-flex items-center gap-1.5 border border-white/[0.14] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C8C8C8] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors cursor-pointer"
+                    >
+                      {copiedEmail ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-[#FF5A1F]" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#929292]">
+                    Phone
+                  </p>
+                  <div className="mt-2.5">
+                    <a
+                      href={BRAND.contact.phoneHref}
+                      className="inline-flex items-center gap-2.5 font-display text-lg sm:text-xl font-bold tabular-nums tracking-tight text-[#F5F5F5] hover:text-[#FF8A45] transition-colors"
+                    >
+                      <Phone className="h-4 w-4 shrink-0 text-[#FF5A1F]" />
+                      <span>{BRAND.contact.phone}</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* Social Profiles */}
               <div>
                 <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#929292] mb-4">
-                  Social Profiles (Editable Placeholders)
+                  Social Profiles
                 </p>
                 <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
                   {BRAND.contact.socials.map((social) => (
                     <a
-                      key={social.label}
+                      key={social.id}
                       href={social.href}
-                      onClick={(e) => {
-                        if (social.isPlaceholder) {
-                          e.preventDefault();
-                          document.getElementById('contact-name')?.focus();
-                        }
-                      }}
-                      className="group flex items-center justify-between py-3.5 text-sm transition-colors hover:text-[#FF5A1F]"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center justify-between gap-4 py-3.5 text-sm transition-colors hover:text-[#FF5A1F]"
                     >
-                      <span className="font-medium text-[#F5F5F5] group-hover:text-[#FF8A45]">
-                        {social.label}
+                      <span className="inline-flex items-center gap-3 font-medium text-[#F5F5F5] group-hover:text-[#FF8A45]">
+                        <span className="flex h-8 w-8 items-center justify-center border border-white/[0.12] text-[#C8C8C8] group-hover:border-[#FF5A1F] group-hover:text-[#FF5A1F] transition-colors">
+                          <SocialBrandIcon platform={social.id} className="h-3.5 w-3.5" />
+                        </span>
+                        <span>{social.label}</span>
                       </span>
-                      <span className="inline-flex items-center gap-2 font-mono text-xs text-[#8A8A8A] group-hover:text-[#F5F5F5]">
-                        <span>{social.handle}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      <span className="inline-flex items-center gap-2 font-mono text-xs text-[#8A8A8A] group-hover:text-[#F5F5F5] truncate">
+                        <span className="hidden sm:inline truncate">{social.handle}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
                       </span>
                     </a>
                   ))}
@@ -427,14 +484,48 @@ export default function ContactSection({
           </div>
         </div>
 
-        {/* Minimal Restrained Footer Line */}
-        <div className="mt-20 border-t border-white/[0.08] pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#737373]">
+        {/* Footer Bar with Clickable Social & Direct Contact Links */}
+        <div className="mt-20 border-t border-white/[0.08] pt-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-xs text-[#737373]">
           <p>
             © {new Date().getFullYear()} {BRAND.name} — {BRAND.role}. All rights reserved.
           </p>
-          <p className="font-mono tracking-[0.14em] uppercase text-[#8A8A8A]">
-            Designed &amp; Engineered for Modern Web Experiences
-          </p>
+
+          <div className="flex flex-wrap items-center gap-4">
+            {BRAND.contact.socials.map((social) => (
+              <a
+                key={social.id}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${BRAND.name} on ${social.label}`}
+                title={social.label}
+                className="inline-flex items-center gap-1.5 text-[#929292] hover:text-[#FF5A1F] transition-colors"
+              >
+                <SocialBrandIcon platform={social.id} className="h-3.5 w-3.5" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
+                  {social.label}
+                </span>
+              </a>
+            ))}
+            <span className="text-white/[0.16]" aria-hidden="true">
+              ·
+            </span>
+            <a
+              href={BRAND.contact.emailHref}
+              className="font-mono text-[11px] text-[#929292] hover:text-[#FF5A1F] transition-colors"
+            >
+              {BRAND.contact.email}
+            </a>
+            <span className="text-white/[0.16]" aria-hidden="true">
+              ·
+            </span>
+            <a
+              href={BRAND.contact.phoneHref}
+              className="font-mono text-[11px] tabular-nums text-[#929292] hover:text-[#FF5A1F] transition-colors"
+            >
+              {BRAND.contact.phone}
+            </a>
+          </div>
         </div>
       </div>
     </footer>

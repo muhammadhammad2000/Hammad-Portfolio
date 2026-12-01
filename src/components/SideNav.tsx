@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight, Mail } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { BRAND } from '../data/portfolioData';
+import { SocialBrandIcon } from './SocialIcons';
 
 export interface NavItem {
   id: string;
@@ -124,37 +125,39 @@ export default function SideNav({
           })}
         </nav>
 
-        {/* Bottom Compact Social / Contact Triggers */}
-        <div className="flex flex-col items-center pb-7 gap-3">
-          <div className="h-6 w-[1px] bg-white/[0.1]" aria-hidden="true" />
-          <div className="flex flex-col items-center gap-2.5 text-[10px] font-mono tracking-[0.14em] uppercase text-[#929292]">
-            <button
-              type="button"
-              onClick={() => handleLinkClick('contact')}
-              aria-label="Jump to contact and social links"
-              className="hover:text-[#FF5A1F] transition-colors py-1 cursor-pointer"
-              title="GitHub (editable in Contact)"
-            >
-              GH
-            </button>
-            <button
-              type="button"
-              onClick={() => handleLinkClick('contact')}
-              aria-label="Jump to LinkedIn link in contact"
-              className="hover:text-[#FF5A1F] transition-colors py-1 cursor-pointer"
-              title="LinkedIn (editable in Contact)"
-            >
-              IN
-            </button>
-            <button
-              type="button"
-              onClick={() => handleLinkClick('contact')}
-              aria-label="Contact Hammad"
-              className="text-[#F5F5F5] hover:text-[#FF5A1F] transition-colors p-1.5 cursor-pointer"
-              title="Send a message"
+        {/* Bottom Clickable Social & Direct Contact Icons */}
+        <div className="flex flex-col items-center pb-6 gap-2.5">
+          <div className="h-5 w-[1px] bg-white/[0.1]" aria-hidden="true" />
+          <div className="flex flex-col items-center gap-2 text-[#929292]">
+            {BRAND.contact.socials.map((social) => (
+              <a
+                key={social.id}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${BRAND.name} on ${social.label}`}
+                title={social.label}
+                className="flex h-7 w-7 items-center justify-center hover:text-[#FF5A1F] transition-colors"
+              >
+                <SocialBrandIcon platform={social.id} className="h-3.5 w-3.5" />
+              </a>
+            ))}
+            <a
+              href={BRAND.contact.emailHref}
+              aria-label={`Email ${BRAND.name}`}
+              title={BRAND.contact.email}
+              className="flex h-7 w-7 items-center justify-center text-[#F5F5F5] hover:text-[#FF5A1F] transition-colors"
             >
               <Mail className="h-3.5 w-3.5" />
-            </button>
+            </a>
+            <a
+              href={BRAND.contact.phoneHref}
+              aria-label={`Call ${BRAND.name}`}
+              title={BRAND.contact.phone}
+              className="flex h-7 w-7 items-center justify-center hover:text-[#FF5A1F] transition-colors"
+            >
+              <Phone className="h-3.5 w-3.5" />
+            </a>
           </div>
         </div>
       </aside>
@@ -254,9 +257,39 @@ export default function SideNav({
             })}
           </nav>
 
-          <div className="border-t border-white/[0.08] pt-5 flex items-center justify-between text-xs text-[#929292]">
-            <span>{BRAND.availability}</span>
-            <span>{BRAND.location}</span>
+          <div className="border-t border-white/[0.08] pt-5 space-y-4">
+            <div className="flex items-center gap-2.5">
+              {BRAND.contact.socials.map((social) => (
+                <a
+                  key={social.id}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${BRAND.name} on ${social.label}`}
+                  className="flex h-11 w-11 items-center justify-center border border-white/[0.14] text-[#F5F5F5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
+                >
+                  <SocialBrandIcon platform={social.id} className="h-4 w-4" />
+                </a>
+              ))}
+              <a
+                href={BRAND.contact.emailHref}
+                aria-label={`Email ${BRAND.name}`}
+                className="flex h-11 w-11 items-center justify-center border border-white/[0.14] text-[#F5F5F5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
+              >
+                <Mail className="h-4 w-4" />
+              </a>
+              <a
+                href={BRAND.contact.phoneHref}
+                aria-label={`Call ${BRAND.name}`}
+                className="flex h-11 w-11 items-center justify-center border border-white/[0.14] text-[#F5F5F5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
+              >
+                <Phone className="h-4 w-4" />
+              </a>
+            </div>
+            <div className="flex items-center justify-between text-xs text-[#929292]">
+              <span>{BRAND.availability}</span>
+              <span>{BRAND.location}</span>
+            </div>
           </div>
         </div>
       )}
