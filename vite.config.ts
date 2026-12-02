@@ -5,8 +5,16 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(({command}) => {
+  // Vercel sets VERCEL=1 during builds (deployed at root '/').
+  // GitHub Pages builds (GitHub Actions / default production build) deploy at '/Hammad-Portfolio/'.
+  const base =
+    command !== 'build'
+      ? '/'
+      : process.env.VITE_BASE_PATH ||
+        (process.env.VERCEL ? '/' : '/Hammad-Portfolio/');
+
   return {
-    base: command === 'build' ? '/Hammad-Portfolio/' : '/',
+    base,
     plugins: [
       react(),
       tailwindcss(),
