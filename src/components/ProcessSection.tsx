@@ -56,7 +56,7 @@ export default function ProcessSection() {
     <section
       id="process"
       ref={sectionRef}
-      className="relative bg-[#080808] border-t border-white/[0.07] py-24 sm:py-32 lg:py-40 px-6 sm:px-10 lg:px-16"
+      className="relative bg-[#080808] border-t border-white/[0.07] py-16 sm:py-28 lg:py-40 px-5 sm:px-10 lg:px-16"
     >
       <div className="mx-auto max-w-[1260px]">
         {/* Section Heading */}

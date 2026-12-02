@@ -102,3 +102,13 @@
     animation: none;
   }
 }
+
+/* Hide horizontal scrollbar on mobile swipe carousels while keeping touch scroll native */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

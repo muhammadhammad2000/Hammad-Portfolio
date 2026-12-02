@@ -29,22 +29,97 @@ export default function App() {
   const lenisRef = useRef<Lenis | null>(null);
   const heroScrollProgressRef = useRef(0);
 
-  // Lock page scroll only while Intro overlay is open (user can click Enter or press Enter/Esc)
+  const resetScrollToTop = useCallback(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
+
+  const unlockDocumentScroll = useCallback(() => {
+    document.documentElement.style.overflow = '';
+    document.documentElement.style.overscrollBehavior = '';
+    document.body.style.overflow = '';
+    document.body.style.overscrollBehavior = '';
+    document.body.style.touchAction = '';
+  }, []);
+
+  // Prevent browser scroll restoration from jumping beneath the intro screen on reload
   useEffect(() => {
-    if (!entered) {
-      document.body.style.overflow = 'hidden';
-      window.scrollTo(0, 0);
-    } else {
-      document.body.style.overflow = '';
+    if ('scrollRestoration' in window.history) {
+      const previous = window.history.scrollRestoration;
+      window.history.scrollRestoration = 'manual';
+      return () => {
+        window.history.scrollRestoration = previous;
+      };
     }
-    return () => {
-      document.body.style.overflow = '';
+  }, []);
+
+  // Strict scroll lock while Intro overlay is open; cleanly unlocked and reset to top on entry
+  useEffect(() => {
+    if (entered) {
+      unlockDocumentScroll();
+      resetScrollToTop();
+      return;
+    }
+
+    document.documentElement.style.overflow = 'hidden';
+    document.documentElement.style.overscrollBehavior = 'none';
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+    document.body.style.touchAction = 'none';
+    resetScrollToTop();
+
+    const preventScrollEvent = (e: Event) => {
+      e.preventDefault();
     };
-  }, [entered]);
+
+    const preventScrollKeys = (e: KeyboardEvent) => {
+      if (
+        e.key === 'ArrowDown' ||
+        e.key === 'ArrowUp' ||
+        e.key === 'PageDown' ||
+        e.key === 'PageUp' ||
+        e.key === 'Home' ||
+        e.key === 'End'
+      ) {
+        e.preventDefault();
+      }
+    };
+
+    const enforceTopPosition = () => {
+      if (window.scrollY !== 0 || document.documentElement.scrollTop !== 0) {
+        resetScrollToTop();
+      }
+    };
+
+    window.addEventListener('wheel', preventScrollEvent, { passive: false });
+    window.addEventListener('touchmove', preventScrollEvent, { passive: false });
+    window.addEventListener('keydown', preventScrollKeys, { passive: false });
+    window.addEventListener('scroll', enforceTopPosition, { passive: true });
+
+    return () => {
+      window.removeEventListener('wheel', preventScrollEvent);
+      window.removeEventListener('touchmove', preventScrollEvent);
+      window.removeEventListener('keydown', preventScrollKeys);
+      window.removeEventListener('scroll', enforceTopPosition);
+      unlockDocumentScroll();
+    };
+  }, [entered, resetScrollToTop, unlockDocumentScroll]);
+
+  const handleEnterPortfolio = useCallback(() => {
+    unlockDocumentScroll();
+    resetScrollToTop();
+    heroScrollProgressRef.current = 0;
+    setScrollProgress(0);
+    setActiveSection('home');
+    setEntered(true);
+  }, [resetScrollToTop, unlockDocumentScroll]);
 
   // Synchronize Lenis smooth scrolling cleanly with GSAP ScrollTrigger
   useEffect(() => {
     if (!entered) return;
+
+    resetScrollToTop();
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
@@ -59,6 +134,7 @@ export default function App() {
       touchMultiplier: 1.5,
     });
     lenisRef.current = lenis;
+    lenis.scrollTo(0, { immediate: true });
 
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -79,7 +155,7 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [entered]);
+  }, [entered, resetScrollToTop]);
 
   // Pause Lenis scroll when a modal is open
   useEffect(() => {
@@ -162,7 +238,7 @@ export default function App() {
       </div>
 
       {/* Opening Full-Screen Cinematic Entrance */}
-      {!entered && <IntroExperience onEnter={() => setEntered(true)} />}
+      {!entered && <IntroExperience onEnter={handleEnterPortfolio} />}
 
       {/* Fixed Vertical Left Side Navigation & Mobile Header */}
       <SideNav

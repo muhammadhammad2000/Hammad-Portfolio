@@ -51,10 +51,10 @@ export default function HeroSection({ entered, onNavigate }: HeroSectionProps) {
     <section
       id="home"
       ref={sectionRef}
-      className="relative min-h-screen flex flex-col justify-between pt-20 md:pt-12 pb-8 px-6 sm:px-10 lg:px-16 overflow-hidden"
+      className="relative min-h-screen flex flex-col justify-between pt-20 md:pt-12 pb-8 px-5 sm:px-10 lg:px-16 overflow-hidden"
     >
       {/* Top Hero Editorial Bar */}
-      <div className="hero-fade relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+      <div className="hero-fade relative z-10 flex flex-wrap items-center justify-between gap-y-2 gap-x-4 border-b border-white/[0.08] pb-5">
         <div className="flex items-center gap-3 text-xs tracking-[0.2em] uppercase text-[#F5F5F5]">
           <span className="font-display font-bold tracking-[0.16em]">HAMMAD</span>
           <span className="text-[#929292]" aria-hidden="true">
@@ -80,7 +80,7 @@ export default function HeroSection({ entered, onNavigate }: HeroSectionProps) {
             01 — Creative Web Development
           </p>
 
-          <h1 className="font-display font-extrabold tracking-[-0.04em] leading-[0.92] text-[#F5F5F5] text-[clamp(2.9rem,8.2vw,6.8rem)]">
+          <h1 className="font-display font-extrabold tracking-[-0.04em] leading-[0.92] text-[#F5F5F5] text-[clamp(2.25rem,8.2vw,6.8rem)]">
             <span className="reveal-mask block">
               <span className="hero-line block">DESIGNING</span>
             </span>

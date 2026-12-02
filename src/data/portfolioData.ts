@@ -100,9 +100,10 @@ export const BRAND = {
     phoneHref: 'tel:+923162934207',
     /**
      * FORM INTEGRATION:
-     * To send submissions to a real inbox or backend, set `formEndpoint`
-     * to your Formspree URL (e.g. "https://formspree.io/f/your-id") or
-     * a custom API endpoint accepting JSON { name, email, projectType, message }.
+     * When left empty, submissions POST to the same-origin serverless endpoint `/api/contact`
+     * (active automatically on Vercel once RESEND_API_KEY and CONTACT_FROM_EMAIL are configured).
+     * For static-only hosting (such as GitHub Pages), set this to your deployed Vercel endpoint
+     * (e.g. "https://your-portfolio.vercel.app/api/contact").
      */
     formEndpoint: '',
     socials: [

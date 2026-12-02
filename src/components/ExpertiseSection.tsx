@@ -44,7 +44,7 @@ export default function ExpertiseSection() {
   return (
     <section
       id="expertise"
-      className="relative bg-[#111111] border-t border-white/[0.07] py-24 sm:py-32 lg:py-40 px-6 sm:px-10 lg:px-16 overflow-hidden"
+      className="relative bg-[#111111] border-t border-white/[0.07] py-16 sm:py-28 lg:py-40 px-5 sm:px-10 lg:px-16 overflow-hidden"
     >
       <div className="mx-auto max-w-[1260px]">
         {/* Header & Interactive Group Filter */}
@@ -63,7 +63,7 @@ export default function ExpertiseSection() {
           <div
             role="tablist"
             aria-label="Highlight technology group"
-            className="flex flex-wrap items-center gap-1.5 border border-white/[0.08] bg-[#0B0B0B] p-1"
+            className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 border border-white/[0.08] bg-[#0B0B0B] p-1 overflow-x-auto no-scrollbar max-w-full"
           >
             {GROUPS.map((grp) => {
               const selected = groupFilter === grp;
@@ -203,15 +203,18 @@ export default function ExpertiseSection() {
           <div className="md:hidden grid grid-cols-2 gap-2.5">
             {SKILL_NODES.map((node) => {
               const isSelected = node.id === activeNode.id;
+              const isGroupDimmed = groupFilter !== 'All' && node.group !== groupFilter;
               return (
                 <button
                   key={node.id}
                   type="button"
                   onClick={() => setSelectedId(node.id)}
-                  className={`flex items-center justify-between border px-3.5 py-3 text-left text-xs font-medium transition-colors cursor-pointer ${
+                  className={`flex min-h-[44px] items-center justify-between border px-3.5 py-3 text-left text-xs font-medium transition-colors cursor-pointer ${
                     isSelected
                       ? 'border-[#FF5A1F] bg-[#FF5A1F] text-[#080808] font-semibold'
-                      : 'border-white/[0.1] bg-[#0B0B0B] text-[#D4D4D4]'
+                      : isGroupDimmed
+                        ? 'border-white/[0.06] bg-[#0B0B0B] text-[#666666] opacity-55'
+                        : 'border-white/[0.1] bg-[#0B0B0B] text-[#D4D4D4]'
                   }`}
                 >
                   <span className="truncate">{node.label}</span>

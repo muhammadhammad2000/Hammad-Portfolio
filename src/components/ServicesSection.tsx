@@ -12,7 +12,7 @@ interface ServicesSectionProps {
 
 function ServiceBlueprint({ service }: { service: ServiceItem }) {
   return (
-    <div className="relative h-full min-h-[340px] flex flex-col justify-between border border-white/[0.08] bg-[#111111] p-8 overflow-hidden">
+    <div className="relative h-full min-h-[280px] sm:min-h-[340px] flex flex-col justify-between border border-white/[0.08] bg-[#111111] p-6 sm:p-8 overflow-hidden">
       {/* Subtle warm radial corner light */}
       <div
         aria-hidden="true"
@@ -174,7 +174,7 @@ export default function ServicesSection({ onInquireService }: ServicesSectionPro
     <section
       id="services"
       ref={sectionRef}
-      className="relative bg-[#080808] border-t border-white/[0.07] py-24 sm:py-32 lg:py-40 px-6 sm:px-10 lg:px-16"
+      className="relative bg-[#080808] border-t border-white/[0.07] py-16 sm:py-28 lg:py-40 px-5 sm:px-10 lg:px-16"
     >
       <div className="mx-auto max-w-[1260px]">
         {/* Section Header */}

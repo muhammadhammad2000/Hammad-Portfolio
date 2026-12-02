@@ -77,7 +77,7 @@ export default function AboutSection() {
     <section
       id="about"
       ref={sectionRef}
-      className="relative bg-[#111111] border-t border-white/[0.07] py-24 sm:py-32 lg:py-40 px-6 sm:px-10 lg:px-16 overflow-hidden"
+      className="relative bg-[#111111] border-t border-white/[0.07] py-16 sm:py-28 lg:py-40 px-5 sm:px-10 lg:px-16 overflow-hidden"
     >
       {/* Subtle section editorial ribbon */}
       <div className="mb-16 overflow-hidden border-y border-white/[0.06] py-3.5">
@@ -161,7 +161,7 @@ export default function AboutSection() {
 
           {/* Right Column: Layered Portrait with Clip Reveal & Parallax */}
           <div className="lg:col-span-5 flex flex-col">
-            <div className="relative flex-1 min-h-[420px] lg:min-h-[540px] border border-white/[0.08] bg-[#191919] p-3">
+            <div className="relative flex-1 aspect-[4/5] sm:aspect-auto min-h-[380px] sm:min-h-[440px] lg:min-h-[540px] border border-white/[0.08] bg-[#191919] p-3">
               {/* Subtle corner registration ticks */}
               <div
                 aria-hidden="true"
@@ -218,7 +218,7 @@ export default function AboutSection() {
                           rel="noopener noreferrer"
                           aria-label={`${BRAND.name} on ${social.label}`}
                           title={social.label}
-                          className="flex h-9 w-9 items-center justify-center border border-white/[0.18] bg-[#080808]/80 text-[#E5E5E5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
+                          className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center border border-white/[0.18] bg-[#080808]/80 text-[#E5E5E5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
                         >
                           <SocialBrandIcon platform={social.id} className="h-3.5 w-3.5" />
                         </a>
@@ -230,7 +230,7 @@ export default function AboutSection() {
                         href={BRAND.contact.emailHref}
                         aria-label={`Email ${BRAND.name} at ${BRAND.contact.email}`}
                         title={BRAND.contact.email}
-                        className="flex h-9 w-9 items-center justify-center border border-white/[0.18] bg-[#080808]/80 text-[#E5E5E5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
+                        className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center border border-white/[0.18] bg-[#080808]/80 text-[#E5E5E5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
                       >
                         <Mail className="h-3.5 w-3.5" />
                       </a>
@@ -238,7 +238,7 @@ export default function AboutSection() {
                         href={BRAND.contact.phoneHref}
                         aria-label={`Call ${BRAND.name} at ${BRAND.contact.phone}`}
                         title={BRAND.contact.phone}
-                        className="flex h-9 w-9 items-center justify-center border border-white/[0.18] bg-[#080808]/80 text-[#E5E5E5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
+                        className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center border border-white/[0.18] bg-[#080808]/80 text-[#E5E5E5] hover:border-[#FF5A1F] hover:text-[#FF5A1F] transition-colors"
                       >
                         <Phone className="h-3.5 w-3.5" />
                       </a>

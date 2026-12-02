@@ -10,13 +10,13 @@ interface IntroExperienceProps {
 export default function IntroExperience({ onEnter }: IntroExperienceProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
-  const [exiting, setExiting] = useState(false);
+  const exitingRef = useRef(false);
   const [progress, setProgress] = useState(0);
   const [introReady, setIntroReady] = useState(false);
 
   const triggerExit = () => {
-    if (exiting) return;
-    setExiting(true);
+    if (exitingRef.current) return;
+    exitingRef.current = true;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion || !containerRef.current) {
@@ -122,7 +122,7 @@ export default function IntroExperience({ onEnter }: IntroExperienceProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Hammad Portfolio Introduction"
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#080808]/65 px-6 py-7 sm:px-12 sm:py-10 lg:px-16"
+      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#080808]/65 px-5 py-6 sm:px-12 sm:py-10 lg:px-16 overscroll-none touch-none"
     >
       {/* Subtle bottom-center warm atmospheric glow without covering the 3D center */}
       <div
@@ -164,7 +164,7 @@ export default function IntroExperience({ onEnter }: IntroExperienceProps) {
           Portfolio Edition
         </p>
 
-        <h1 className="font-display font-extrabold tracking-[-0.04em] leading-[0.94] text-[#F5F5F5] text-[clamp(2.9rem,9.2vw,7.4rem)]">
+        <h1 className="font-display font-extrabold tracking-[-0.04em] leading-[0.94] text-[#F5F5F5] text-[clamp(2.45rem,9.2vw,7.4rem)]">
           <span className="reveal-mask block">
             <span className="intro-reveal-line block">HELLO,</span>
           </span>

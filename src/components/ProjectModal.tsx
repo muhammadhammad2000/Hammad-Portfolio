@@ -60,15 +60,15 @@ export default function ProjectModal({
           </button>
         </div>
 
-        {/* High-Resolution Showcase Frame */}
-        <div className="relative aspect-video w-full overflow-hidden bg-[#141414] border-b border-white/[0.08]">
+        {/* High-Resolution Showcase Frame — uncropped 16:9 display */}
+        <div className="relative aspect-video max-h-[56vh] w-full overflow-hidden bg-[#0B0B0B] p-2 sm:p-4 border-b border-white/[0.08]">
           {!imgError ? (
             <img
               src={project.image}
               alt={project.imageAlt}
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain object-center"
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center bg-[#141414] p-8 text-center">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUp,
   ArrowUpRight,
@@ -47,6 +47,10 @@ export default function ContactSection({
   const [statusMessage, setStatusMessage] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+
+  const submittingRef = useRef(false);
+  const formStartedAtRef = useRef<number>(Date.now());
 
   useEffect(() => {
     if (!prefilledTopic) return;
@@ -65,24 +69,30 @@ export default function ContactSection({
 
   const validate = (data: FormValues): FormErrors => {
     const next: FormErrors = {};
-    if (data.name.trim().length < 2) {
-      next.name = 'Please enter your name (at least 2 characters).';
+    const trimmedName = data.name.trim();
+    const trimmedEmail = data.email.trim();
+    const trimmedMessage = data.message.trim();
+
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      next.name = 'Please enter your name (2 to 100 characters).';
     }
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(data.email.trim())) {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (trimmedEmail.length > 254 || !emailPattern.test(trimmedEmail)) {
       next.email = 'Please provide a valid email address.';
     }
     if (!data.projectType.trim()) {
       next.projectType = 'Please select a project type.';
     }
-    if (data.message.trim().length < 15) {
-      next.message = 'Please share a brief overview of your project (at least 15 characters).';
+    if (trimmedMessage.length < 15 || trimmedMessage.length > 3000) {
+      next.message = 'Please share a brief overview of your project (15 to 3000 characters).';
     }
     return next;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     const validationErrors = validate(values);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
@@ -91,53 +101,67 @@ export default function ContactSection({
       return;
     }
 
+    submittingRef.current = true;
     setStatus('submitting');
     setStatusMessage('');
 
-    const endpoint = BRAND.contact.formEndpoint.trim();
-    if (endpoint) {
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(values),
-        });
-        if (!res.ok) throw new Error('Submission failed');
-        setStatus('success');
-        setStatusMessage(
-          `Thank you, ${values.name.trim()}. Your inquiry has been transmitted and Hammad will respond shortly.`
-        );
-        setValues({
-          name: '',
-          email: '',
-          projectType: PROJECT_TYPES[0],
-          message: '',
-        });
-        return;
-      } catch {
+    const endpoint = BRAND.contact.formEndpoint.trim() || '/api/contact';
+
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: values.name.trim(),
+          email: values.email.trim(),
+          projectType: values.projectType.trim(),
+          message: values.message.trim(),
+          website: honeypot,
+          formStartedAt: formStartedAtRef.current,
+        }),
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      const isJson = contentType.toLowerCase().includes('application/json');
+      const data = isJson
+        ? ((await res.json().catch(() => null)) as { ok?: boolean; message?: string; error?: string } | null)
+        : null;
+
+      const accepted = res.ok && (endpoint === '/api/contact' ? data?.ok === true : isJson ? data?.ok !== false : false);
+
+      if (!accepted) {
         setStatus('error');
         setStatusMessage(
-          'Unable to reach the configured form endpoint. Please verify your endpoint URL or reach out directly via email.'
+          data?.error ||
+            'Unable to send your message through the form server right now. Please try again shortly or email Hammaddeveloper2000@gmail.com directly.'
         );
         return;
       }
-    }
 
-    // Validated local confirmation when formEndpoint is not yet configured in portfolioData.ts
-    await new Promise((resolve) => window.setTimeout(resolve, 450));
-    setStatus('success');
-    setStatusMessage(
-      `Message validated for ${values.name.trim()}. Connect your Formspree or backend URL in src/data/portfolioData.ts (BRAND.contact.formEndpoint) to route submissions directly to your inbox.`
-    );
-    setValues({
-      name: '',
-      email: '',
-      projectType: PROJECT_TYPES[0],
-      message: '',
-    });
+      setStatus('success');
+      setStatusMessage(
+        data?.message ||
+          `Thank you, ${values.name.trim()}. Your message has been sent and Hammad will respond shortly.`
+      );
+      setValues({
+        name: '',
+        email: '',
+        projectType: PROJECT_TYPES[0],
+        message: '',
+      });
+      setHoneypot('');
+      formStartedAtRef.current = Date.now();
+    } catch {
+      setStatus('error');
+      setStatusMessage(
+        'Could not reach the email delivery service. Please check your connection or email Hammaddeveloper2000@gmail.com directly.'
+      );
+    } finally {
+      submittingRef.current = false;
+    }
   };
 
   const handleCopyEmail = async () => {
@@ -153,7 +177,7 @@ export default function ContactSection({
   return (
     <footer
       id="contact"
-      className="relative bg-[#080808] border-t border-white/[0.08] pt-24 sm:pt-32 lg:pt-40 pb-12 px-6 sm:px-10 lg:px-16 overflow-hidden"
+      className="relative bg-[#080808] border-t border-white/[0.08] pt-16 sm:pt-28 lg:pt-40 pb-12 px-5 sm:px-10 lg:px-16 overflow-hidden"
     >
       {/* Dramatic Orange Accent Studio Lighting */}
       <div
@@ -167,12 +191,12 @@ export default function ContactSection({
 
       <div className="relative z-10 mx-auto max-w-[1260px]">
         {/* Dramatic Closing Headline */}
-        <div className="border-b border-white/[0.08] pb-14 lg:pb-20">
+        <div className="border-b border-white/[0.08] pb-12 sm:pb-14 lg:pb-20">
           <p className="font-mono text-xs tracking-[0.22em] uppercase text-[#FF8A45] mb-6">
             08 — Contact
           </p>
 
-          <h2 className="font-display font-extrabold tracking-[-0.04em] leading-[0.94] text-[#F5F5F5] text-[clamp(2.5rem,6.5vw,5.6rem)]">
+          <h2 className="font-display font-extrabold tracking-[-0.04em] leading-[0.94] text-[#F5F5F5] text-[clamp(2.1rem,6.5vw,5.6rem)]">
             HAVE A PROJECT
             <br />
             IN MIND?
@@ -197,6 +221,20 @@ export default function ContactSection({
             className="lg:col-span-7 space-y-6"
             aria-label="Project inquiry form"
           >
+            {/* Hidden honeypot field for anti-spam protection */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="contact-website">Website</label>
+              <input
+                id="contact-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <label
@@ -341,7 +379,7 @@ export default function ContactSection({
               </button>
 
               <span className="text-xs text-[#737373]">
-                Supports Formspree / REST API endpoint via <code className="font-mono text-[#A3A3A3]">portfolioData.ts</code>
+                Sent directly to Hammad · Typically responds within 24 hours
               </span>
             </div>
           </form>
@@ -464,7 +502,7 @@ export default function ContactSection({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-[#929292]">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-[#929292]">
               <div>
                 <p className="text-[#F5F5F5] font-medium">{BRAND.availability}</p>
                 <p className="mt-1">{BRAND.location} · Remote Worldwide</p>
