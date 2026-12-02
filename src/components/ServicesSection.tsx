@@ -196,9 +196,9 @@ export default function ServicesSection({ onInquireService }: ServicesSectionPro
           </p>
         </div>
 
-        {/* Interactive Split Layout: Oversized Editorial Index + Synchronized Blueprint */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          <div className="lg:col-span-8 border-t border-white/[0.09]">
+        {/* Interactive Split Layout: Oversized Editorial Index + Sticky Synchronized Blueprint */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="md:col-span-7 lg:col-span-8 border-t border-white/[0.09]">
             {SERVICES.map((service, idx) => {
               const isActive = idx === activeIndex;
               return (
@@ -291,8 +291,8 @@ export default function ServicesSection({ onInquireService }: ServicesSectionPro
             })}
           </div>
 
-          {/* Sticky Synchronized Visual Blueprint (Desktop) */}
-          <div className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24">
+          {/* Sticky Synchronized Visual Blueprint (Sticky on Tablet/Desktop, Static on Mobile) */}
+          <div className="md:col-span-5 lg:col-span-4 md:sticky md:top-24 self-start">
             <ServiceBlueprint service={activeService} />
           </div>
         </div>

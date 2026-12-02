@@ -1,4 +1,4 @@
-export type SocialPlatform = 'behance' | 'linkedin' | 'facebook';
+export type SocialPlatform = 'behance' | 'linkedin';
 
 interface SocialBrandIconProps {
   platform: SocialPlatform;
@@ -19,19 +19,6 @@ export function SocialBrandIcon({ platform, className = 'h-4 w-4' }: SocialBrand
     );
   }
 
-  if (platform === 'linkedin') {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        fill="currentColor"
-        aria-hidden="true"
-        className={className}
-      >
-        <path d="M4.98 3.5a2.48 2.48 0 1 1 0 4.96 2.48 2.48 0 0 1 0-4.96ZM2.84 9.75h4.28V21H2.84V9.75Zm6.88 0h4.1v1.54h.06c.57-1.08 1.97-2.22 4.05-2.22 4.33 0 5.13 2.85 5.13 6.56V21h-4.28v-4.76c0-1.14-.02-2.6-1.58-2.6-1.59 0-1.83 1.24-1.83 2.52V21H9.72V9.75Z" />
-      </svg>
-    );
-  }
-
   return (
     <svg
       viewBox="0 0 24 24"
@@ -39,7 +26,7 @@ export function SocialBrandIcon({ platform, className = 'h-4 w-4' }: SocialBrand
       aria-hidden="true"
       className={className}
     >
-      <path d="M13.5 21v-7.88h2.65l.4-3.08H13.5V8.08c0-.89.25-1.5 1.52-1.5h1.63V3.83c-.28-.04-1.25-.12-2.38-.12-2.36 0-3.97 1.44-3.97 4.08v2.25H7.63v3.08h2.67V21h3.2Z" />
+      <path d="M4.98 3.5a2.48 2.48 0 1 1 0 4.96 2.48 2.48 0 0 1 0-4.96ZM2.84 9.75h4.28V21H2.84V9.75Zm6.88 0h4.1v1.54h.06c.57-1.08 1.97-2.22 4.05-2.22 4.33 0 5.13 2.85 5.13 6.56V21h-4.28v-4.76c0-1.14-.02-2.6-1.58-2.6-1.59 0-1.83 1.24-1.83 2.52V21H9.72V9.75Z" />
     </svg>
   );
 }

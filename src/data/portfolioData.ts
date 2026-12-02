@@ -118,12 +118,6 @@ export const BRAND = {
         handle: 'linkedin.com/in/hammad-maddy',
         href: 'https://www.linkedin.com/in/hammad-maddy',
       },
-      {
-        id: 'facebook' as const,
-        label: 'Facebook',
-        handle: 'facebook.com/hammadmaddy200',
-        href: 'https://www.facebook.com/hammadmaddy200',
-      },
     ],
   },
 };
@@ -132,20 +126,20 @@ export const ABOUT_STATS: StatMetric[] = [
   {
     id: 'projects',
     label: 'Projects Completed',
-    value: null,
-    note: 'Editable in portfolioData.ts',
+    value: '8',
+    note: 'Projects completed',
   },
   {
     id: 'clients',
     label: 'Happy Clients',
-    value: null,
-    note: 'Editable in portfolioData.ts',
+    value: '5',
+    note: 'Happy clients',
   },
   {
     id: 'experience',
     label: 'Years of Experience',
-    value: null,
-    note: 'Editable in portfolioData.ts',
+    value: '5',
+    note: 'Years of experience',
   },
 ];
 

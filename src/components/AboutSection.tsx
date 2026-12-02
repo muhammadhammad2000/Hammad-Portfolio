@@ -250,7 +250,7 @@ export default function AboutSection() {
           </div>
         </div>
 
-        {/* Full-Width Editable Counter Strip — Zero Fabricated Numbers */}
+        {/* Full-Width Portfolio Statistics Strip */}
         <div className="about-reveal mt-16 lg:mt-24 grid grid-cols-1 md:grid-cols-3 border-t border-b border-white/[0.08] divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
           {ABOUT_STATS.map((stat, idx) => (
             <div key={stat.id} className="py-8 md:px-8 first:md:pl-0 last:md:pr-0">
@@ -258,12 +258,9 @@ export default function AboutSection() {
                 <span className="font-mono text-xs tabular-nums tracking-[0.18em] text-[#FF5A1F]">
                   0{idx + 1}
                 </span>
-                <span className="font-mono text-[11px] text-[#737373]">
-                  {stat.value ? 'Verified' : 'Ready to update'}
-                </span>
               </div>
               <div className="mt-4 font-display text-4xl sm:text-5xl font-bold tabular-nums tracking-tight text-[#F5F5F5]">
-                {stat.value ?? '—'}
+                {stat.value}
               </div>
               <p className="mt-2.5 text-sm font-medium tracking-wide text-[#C4C4C4]">
                 {stat.label}
