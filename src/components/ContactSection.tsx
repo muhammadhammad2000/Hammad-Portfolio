@@ -82,10 +82,19 @@ function mapTopicToProjectType(topic: string): string {
   return '';
 }
 
-function isValidOptionalUrl(raw: string): boolean {
+function normalizeOptionalUrl(raw: string): string {
   const trimmed = raw.trim();
-  if (!trimmed) return true;
-  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  if (!trimmed) return '';
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+function sanitizeSingleLine(raw: string): string {
+  return raw.replace(/[\r\n\t]+/g, ' ').trim();
+}
+
+function isValidOptionalUrl(raw: string): boolean {
+  const candidate = normalizeOptionalUrl(raw);
+  if (!candidate) return true;
   try {
     const parsed = new URL(candidate);
     return (
@@ -208,17 +217,36 @@ export default function ContactSection({
     setStatus('submitting');
     setStatusMessage('');
 
-    const trimmedName = values.name.trim();
-    const trimmedEmail = values.email.trim();
-    const trimmedPhone = values.phone.trim();
-    const trimmedCompany = values.company.trim();
-    const trimmedWebsiteUrl = values.websiteUrl.trim();
-    const trimmedProjectType = values.projectType.trim();
-    const trimmedBudget = values.budget.trim();
-    const trimmedTimeline = values.timeline.trim();
-    const trimmedPreferredContact = values.preferredContactMethod.trim();
-    const trimmedReferenceUrl = values.referenceUrl.trim();
+    const trimmedName = sanitizeSingleLine(values.name);
+    const trimmedEmail = sanitizeSingleLine(values.email);
+    const trimmedPhone = sanitizeSingleLine(values.phone);
+    const trimmedCompany = sanitizeSingleLine(values.company);
+    const normalizedWebsiteUrl = normalizeOptionalUrl(sanitizeSingleLine(values.websiteUrl));
+    const trimmedProjectType = sanitizeSingleLine(values.projectType);
+    const trimmedBudget = sanitizeSingleLine(values.budget);
+    const trimmedTimeline = sanitizeSingleLine(values.timeline);
+    const trimmedPreferredContact = sanitizeSingleLine(values.preferredContactMethod);
+    const normalizedReferenceUrl = normalizeOptionalUrl(sanitizeSingleLine(values.referenceUrl));
     const trimmedMessage = values.message.trim();
+
+    const clientInformation = [
+      `Full Name: ${trimmedName}`,
+      `Email Address: ${trimmedEmail}`,
+      `Phone / WhatsApp: ${trimmedPhone || 'Not provided'}`,
+      `Company / Business Name: ${trimmedCompany || 'Not provided'}`,
+    ].join('\n');
+
+    const projectInformation = [
+      `Project Type: ${trimmedProjectType}`,
+      `Website URL: ${normalizedWebsiteUrl || 'Not provided'}`,
+    ].join('\n');
+
+    const budgetAndTimeline = [
+      `Estimated Project Budget: ${trimmedBudget}`,
+      `Expected Project Timeline: ${trimmedTimeline}`,
+    ].join('\n');
+
+    const contactPreferences = `Preferred Contact Method: ${trimmedPreferredContact || 'Not specified'}`;
 
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 15000);
@@ -233,22 +261,16 @@ export default function ContactSection({
         signal: controller.signal,
         body: JSON.stringify({
           access_key: accessKey,
-          subject: `New Freelance Project Inquiry — Hammad Portfolio (${trimmedProjectType})`,
           from_name: 'Hammad Portfolio',
+          subject: `New Project Inquiry | Hammad Portfolio — ${trimmedProjectType}`,
           replyto: trimmedEmail,
           botcheck: false,
-          'Full Name': trimmedName,
-          name: trimmedName,
-          email: trimmedEmail,
-          'Phone / WhatsApp': trimmedPhone || 'Not provided',
-          'Company / Business Name': trimmedCompany || 'Not provided',
-          'Website URL': trimmedWebsiteUrl || 'Not provided',
-          'Project Type': trimmedProjectType,
-          'Estimated Project Budget': trimmedBudget,
-          'Expected Project Timeline': trimmedTimeline,
-          'Preferred Contact Method': trimmedPreferredContact || 'Not specified',
-          'Reference / Inspiration URL': trimmedReferenceUrl || 'Not provided',
-          'Project Details': trimmedMessage,
+          'Client Information': clientInformation,
+          'Project Information': projectInformation,
+          'Budget & Timeline': budgetAndTimeline,
+          'Contact Preferences': contactPreferences,
+          'Project Description': trimmedMessage,
+          'Reference Website': normalizedReferenceUrl || 'Not provided',
         }),
       });
 
