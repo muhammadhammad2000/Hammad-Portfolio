@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { JOURNAL_ENTRIES, type JournalEntry } from '../data/portfolioData';
 
-export default function JournalSection() {
+function JournalSectionComponent() {
   const [activeArticle, setActiveArticle] = useState<JournalEntry | null>(null);
   const [mobileSlideIndex, setMobileSlideIndex] = useState(0);
   const carouselRef = useRef<HTMLDivElement | null>(null);
@@ -234,3 +234,6 @@ export default function JournalSection() {
     </section>
   );
 }
+
+const JournalSection = memo(JournalSectionComponent);
+export default JournalSection;

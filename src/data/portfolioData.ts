@@ -4,10 +4,15 @@
  */
 
 import corporatePlatformImg from '../assets/images/work_corporate_platform_1796065761172.jpg';
+import corporatePlatformWebp from '../assets/images/work_corporate_platform_1796065761172.webp';
 import ecommerceStorefrontImg from '../assets/images/work_ecommerce_storefront_1796065762064.jpg';
+import ecommerceStorefrontWebp from '../assets/images/work_ecommerce_storefront_1796065762064.webp';
 import creativeLandingImg from '../assets/images/work_creative_landing_1796065761901.jpg';
+import creativeLandingWebp from '../assets/images/work_creative_landing_1796065761901.webp';
 import wordpressStudioImg from '../assets/images/work_wordpress_studio_1796065762692.jpg';
+import wordpressStudioWebp from '../assets/images/work_wordpress_studio_1796065762692.webp';
 import interactiveWebglImg from '../assets/images/work_interactive_webgl_1796065763332.jpg';
+import interactiveWebglWebp from '../assets/images/work_interactive_webgl_1796065763332.webp';
 
 const PROFILE_PORTRAIT_URL = `${import.meta.env.BASE_URL}assets/aistudio/f1c658c7-916f-4b6f-be3b-90f07eca1760_c5ac4994.jpg`;
 
@@ -38,6 +43,7 @@ export interface ProjectItem {
   fullDescription: string;
   /** Replace with your live project screenshot path when available */
   image: string;
+  imageWebp?: string;
   imageAlt: string;
   technologies: string[];
   deliverables: string[];
@@ -235,6 +241,7 @@ export const PROJECTS: ProjectItem[] = [
     fullDescription:
       'Designed and built to present complex organizational services with editorial restraint. The layout pairs bold architectural typography with clear navigation pathways, fast-loading responsive templates, and clean modular sections that scale effortlessly as the company grows.',
     image: corporatePlatformImg,
+    imageWebp: corporatePlatformWebp,
     imageAlt: 'Dark architectural corporate website presented on a floating obsidian studio display',
     technologies: ['HTML5', 'CSS3', 'JavaScript', 'Responsive Design', 'GSAP'],
     deliverables: [
@@ -258,6 +265,7 @@ export const PROJECTS: ProjectItem[] = [
     fullDescription:
       'Crafted as a dark-studio digital storefront where hardware and physical products take center stage. Custom product galleries, attribute filtering, responsive drawer navigation, and streamlined WooCommerce templates work together to keep focus on the catalog.',
     image: ecommerceStorefrontImg,
+    imageWebp: ecommerceStorefrontWebp,
     imageAlt: 'Dark minimalist e-commerce storefront showcasing matte black audio hardware',
     technologies: ['WordPress', 'WooCommerce', 'PHP', 'CSS3', 'JavaScript'],
     deliverables: [
@@ -281,6 +289,7 @@ export const PROJECTS: ProjectItem[] = [
     fullDescription:
       'Engineered to build anticipation from the first scroll frame. Oversized geometric headlines, warm accent lighting, and GSAP ScrollTrigger timelines choreograph each reveal so visitors absorb the product story without visual clutter.',
     image: creativeLandingImg,
+    imageWebp: creativeLandingWebp,
     imageAlt: 'Interactive dark-mode creative product launch landing page on a wide studio screen',
     technologies: ['HTML5', 'CSS3', 'JavaScript', 'GSAP', 'Website Optimization'],
     deliverables: [
@@ -304,6 +313,7 @@ export const PROJECTS: ProjectItem[] = [
     fullDescription:
       'Bridging creative studio aesthetics with effortless content management. Custom global design tokens, dynamic portfolio post types, and tailored Elementor components allow the site owner to publish new case studies in minutes while preserving disciplined spacing and typography.',
     image: wordpressStudioImg,
+    imageWebp: wordpressStudioWebp,
     imageAlt: 'Bespoke WordPress architecture studio website displayed on a matte dark monitor',
     technologies: ['WordPress', 'Elementor', 'PHP', 'Responsive Design', 'Website Optimization'],
     deliverables: [
@@ -327,6 +337,7 @@ export const PROJECTS: ProjectItem[] = [
     fullDescription:
       'Created to explore how sculptural 3D geometry and editorial typography can coexist seamlessly in the browser. Pointer-reactive parallax, subtle depth lighting, and synchronized smooth scrolling turn a standard web showcase into an immersive digital exhibition.',
     image: interactiveWebglImg,
+    imageWebp: interactiveWebglWebp,
     imageAlt: 'Curved dark gallery screen displaying an interactive 3D geometric monolith with ember light rays',
     technologies: ['JavaScript', 'GSAP', 'HTML5', 'CSS3', 'Git'],
     deliverables: [

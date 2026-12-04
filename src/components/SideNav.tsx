@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { memo, useState, useEffect, type RefObject } from 'react';
 import { Menu, X, ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { BRAND } from '../data/portfolioData';
 import { SocialBrandIcon } from './SocialIcons';
@@ -20,14 +20,16 @@ export const NAV_ITEMS: NavItem[] = [
 
 interface SideNavProps {
   activeSection: string;
-  scrollProgress: number;
+  desktopProgressRef: RefObject<HTMLDivElement | null>;
+  mobileProgressRef: RefObject<HTMLDivElement | null>;
   onNavigate: (sectionId: string) => void;
   visible: boolean;
 }
 
-export default function SideNav({
+function SideNavComponent({
   activeSection,
-  scrollProgress,
+  desktopProgressRef,
+  mobileProgressRef,
   onNavigate,
   visible,
 }: SideNavProps) {
@@ -61,10 +63,11 @@ export default function SideNav({
           className="pointer-events-none absolute right-[-1px] top-0 bottom-0 w-[2px] bg-white/[0.04]"
         >
           <div
-            className="w-full bg-[#FF5A1F] origin-top transition-transform duration-150"
+            ref={desktopProgressRef}
+            className="w-full bg-[#FF5A1F] origin-top"
             style={{
               height: '100%',
-              transform: `scaleY(${Math.max(0.02, Math.min(1, scrollProgress))})`,
+              transform: 'scaleY(0.02)',
             }}
           />
         </div>
@@ -201,8 +204,9 @@ export default function SideNav({
           className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/[0.05]"
         >
           <div
+            ref={mobileProgressRef}
             className="h-full bg-[#FF5A1F] origin-left"
-            style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, scrollProgress))})` }}
+            style={{ transform: 'scaleX(0.02)' }}
           />
         </div>
       </header>
@@ -296,3 +300,6 @@ export default function SideNav({
     </>
   );
 }
+
+const SideNav = memo(SideNavComponent);
+export default SideNav;

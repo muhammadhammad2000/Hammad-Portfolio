@@ -138,7 +138,7 @@ export default function IntroExperience({ onEnter }: IntroExperienceProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Hammad Portfolio Introduction"
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#080808]/80 backdrop-blur-[2px] px-5 py-6 sm:px-10 sm:py-8 lg:px-16 overscroll-none touch-none"
+      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#080808]/86 px-5 py-6 sm:px-10 sm:py-8 lg:px-16 overscroll-none touch-none"
     >
       {/* Subtle atmospheric ember glow centered behind the focal composition */}
       <div

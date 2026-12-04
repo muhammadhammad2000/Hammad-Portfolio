@@ -1,24 +1,45 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Mail, Phone } from 'lucide-react';
 import { ABOUT_STATS, BRAND } from '../data/portfolioData';
+import { getDevicePerformanceProfile } from '../utils/performanceProfile';
 import { SocialBrandIcon } from './SocialIcons';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function AboutSection() {
+function AboutSectionComponent() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const marqueeWrapRef = useRef<HTMLDivElement | null>(null);
   const imageWrapRef = useRef<HTMLDivElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const [imgError, setImgError] = useState(false);
+  const [marqueeVisible, setMarqueeVisible] = useState(false);
+
+  // Pause CSS marquee off-screen so compositor doesn't run continuous animation while reading other sections
+  useEffect(() => {
+    const el = marqueeWrapRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setMarqueeVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setMarqueeVisible(entries[0]?.isIntersecting ?? false);
+      },
+      { rootMargin: '120px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const profile = getDevicePerformanceProfile();
+    if (profile.prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
       gsap.from('.about-reveal', {
@@ -51,7 +72,7 @@ export default function AboutSection() {
         );
       }
 
-      if (imageRef.current && imageWrapRef.current) {
+      if (profile.tier !== 'low' && imageRef.current && imageWrapRef.current) {
         gsap.fromTo(
           imageRef.current,
           { yPercent: -6, scale: 1.08 },
@@ -79,9 +100,12 @@ export default function AboutSection() {
       ref={sectionRef}
       className="relative bg-[#111111] border-t border-white/[0.07] py-16 sm:py-28 lg:py-40 px-5 sm:px-10 lg:px-16 overflow-hidden"
     >
-      {/* Subtle section editorial ribbon */}
-      <div className="mb-16 overflow-hidden border-y border-white/[0.06] py-3.5">
-        <div className="flex w-max animate-editorial-marquee gap-10 whitespace-nowrap font-mono text-[11px] tracking-[0.26em] uppercase text-[#929292]">
+      {/* Subtle section editorial ribbon (auto-paused when scrolled off-screen) */}
+      <div ref={marqueeWrapRef} className="mb-16 overflow-hidden border-y border-white/[0.06] py-3.5">
+        <div
+          className="flex w-max animate-editorial-marquee gap-10 whitespace-nowrap font-mono text-[11px] tracking-[0.26em] uppercase text-[#929292]"
+          style={{ animationPlayState: marqueeVisible ? 'running' : 'paused' }}
+        >
           {Array.from({ length: 6 }).map((_, idx) => (
             <span key={idx} className="inline-flex items-center gap-10">
               <span>Creative Web Development</span>
@@ -178,7 +202,10 @@ export default function AboutSection() {
                     ref={imageRef}
                     src={BRAND.aboutPortrait}
                     alt={BRAND.aboutPortraitAlt}
+                    width={876}
+                    height={1200}
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setImgError(true)}
                     className="h-full w-full object-cover object-top"
@@ -272,3 +299,6 @@ export default function AboutSection() {
     </section>
   );
 }
+
+const AboutSection = memo(AboutSectionComponent);
+export default AboutSection;

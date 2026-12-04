@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { getDevicePerformanceProfile } from '../utils/performanceProfile';
 
 interface Scene3DProps {
   mode: 'intro' | 'hero';
+  active: boolean;
   scrollProgressRef: React.MutableRefObject<number>;
 }
 
@@ -19,51 +21,50 @@ function createBeveledBracketShape(outerRadius: number, innerRadius: number, arc
   return shape;
 }
 
-export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
+function Scene3DComponent({ mode, active, scrollProgressRef }: Scene3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const modeRef = useRef(mode);
+  const activeRef = useRef(active);
+  const resumeLoopRef = useRef<(() => void) | null>(null);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   useEffect(() => {
     modeRef.current = mode;
+    if (activeRef.current) {
+      resumeLoopRef.current?.();
+    }
   }, [mode]);
+
+  useEffect(() => {
+    activeRef.current = active;
+    if (active) {
+      resumeLoopRef.current?.();
+    }
+  }, [active]);
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const profile = getDevicePerformanceProfile();
+    const {
+      prefersReducedMotion,
+      isSoftwareGl,
+      maxDpr,
+      enableShadows,
+      enableAntialias,
+      usePhysicalMaterials,
+      particleCount,
+    } = profile;
 
-    // Detect WebGL2 / software WebGL via renderer string
-    let isSoftwareGl = false;
-    let hasWebGl = true;
-    try {
-      const probeCanvas = document.createElement('canvas');
-      const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
-      if (!gl) {
-        hasWebGl = false;
-      } else {
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-        const gpu = String(gl.getParameter(param) || '');
-        isSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-      }
-    } catch {
-      hasWebGl = false;
-    }
-
-    if (!hasWebGl) {
-      setWebglUnavailable(true);
-      return;
-    }
+    let dynamicTargetFps = profile.targetFps;
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
+        antialias: enableAntialias,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: profile.tier === 'low' ? 'default' : 'high-performance',
       });
     } catch {
       setWebglUnavailable(true);
@@ -73,9 +74,11 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+    renderer.shadowMap.enabled = enableShadows;
+    if (enableShadows) {
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
     renderer.setClearColor(0x080808, 0);
 
     const width = container.clientWidth || window.innerWidth;
@@ -104,8 +107,8 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
 
     const keyLight = new THREE.DirectionalLight(0xff6d38, 3.2);
     keyLight.position.set(5.5, 4.5, 5.0);
-    keyLight.castShadow = !isSoftwareGl;
-    if (!isSoftwareGl) {
+    keyLight.castShadow = enableShadows;
+    if (enableShadows) {
       keyLight.shadow.mapSize.set(1024, 1024);
       keyLight.shadow.camera.near = 1;
       keyLight.shadow.camera.far = 20;
@@ -126,15 +129,21 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
     emberPoint.position.set(0, 0, 0.6);
     scene.add(emberPoint);
 
-    // --- MATERIALS (Varied roughness >= 0.25 & metalness contrast) ---
-    const brushedObsidianMat = new THREE.MeshPhysicalMaterial({
-      color: 0x161618,
-      metalness: 0.92,
-      roughness: 0.2,
-      clearcoat: 0.4,
-      clearcoatRoughness: 0.22,
-      anisotropy: 0.7,
-    });
+    // --- MATERIALS (Identical color/metallic identity; leaner PBR shader on low/integrated GPUs) ---
+    const brushedObsidianMat = usePhysicalMaterials
+      ? new THREE.MeshPhysicalMaterial({
+          color: 0x161618,
+          metalness: 0.92,
+          roughness: 0.2,
+          clearcoat: 0.4,
+          clearcoatRoughness: 0.22,
+          anisotropy: 0.7,
+        })
+      : new THREE.MeshStandardMaterial({
+          color: 0x161618,
+          metalness: 0.92,
+          roughness: 0.22,
+        });
 
     const matteCarbonMat = new THREE.MeshStandardMaterial({
       color: 0x1f1f22,
@@ -142,14 +151,22 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
       roughness: 0.62,
     });
 
-    const brushedCopperMat = new THREE.MeshPhysicalMaterial({
-      color: 0xff672d,
-      metalness: 0.94,
-      roughness: 0.18,
-      emissive: 0x451203,
-      emissiveIntensity: 0.35,
-      anisotropy: 0.8,
-    });
+    const brushedCopperMat = usePhysicalMaterials
+      ? new THREE.MeshPhysicalMaterial({
+          color: 0xff672d,
+          metalness: 0.94,
+          roughness: 0.18,
+          emissive: 0x451203,
+          emissiveIntensity: 0.35,
+          anisotropy: 0.8,
+        })
+      : new THREE.MeshStandardMaterial({
+          color: 0xff672d,
+          metalness: 0.92,
+          roughness: 0.2,
+          emissive: 0x451203,
+          emissiveIntensity: 0.35,
+        });
 
     const emberCoreMat = new THREE.MeshStandardMaterial({
       color: 0xff5a1f,
@@ -165,7 +182,7 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
       opacity: 0.24,
     });
 
-    // --- COMPOSITE HERO SCULPTURE GROUP (10+ distinct parts) ---
+    // --- COMPOSITE HERO SCULPTURE GROUP (10+ distinct parts preserved across all tiers) ---
     const sculptureGroup = new THREE.Group();
     scene.add(sculptureGroup);
 
@@ -182,12 +199,14 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
     const coreShellGeo = new THREE.IcosahedronGeometry(1.12, 1);
     geometriesToDispose.push(coreShellGeo);
     const coreShell = new THREE.Mesh(coreShellGeo, brushedObsidianMat);
-    coreShell.castShadow = !isSoftwareGl;
-    coreShell.receiveShadow = !isSoftwareGl;
+    coreShell.castShadow = enableShadows;
+    coreShell.receiveShadow = enableShadows;
     sculptureGroup.add(coreShell);
 
     // Part 2: Subtle ember wireframe exo-lattice around monolith
-    const wireGeo = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.24, 1));
+    const wireSourceGeo = new THREE.IcosahedronGeometry(1.24, 1);
+    const wireGeo = new THREE.EdgesGeometry(wireSourceGeo);
+    wireSourceGeo.dispose();
     geometriesToDispose.push(wireGeo);
     const coreWire = new THREE.LineSegments(wireGeo, wireframeMat);
     sculptureGroup.add(coreWire);
@@ -198,16 +217,16 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
     const emberCrystal = new THREE.Mesh(emberCrystalGeo, emberCoreMat);
     sculptureGroup.add(emberCrystal);
 
-    // Part 4 & 5: Machined beveled structural brackets (ExtrudeGeometry with bevels)
+    // Part 4 & 5: Machined beveled structural brackets
     const bracketShape = createBeveledBracketShape(1.74, 1.56, Math.PI * 0.62);
     const bracketGeo = new THREE.ExtrudeGeometry(bracketShape, {
       depth: 0.12,
       bevelEnabled: true,
-      bevelSegments: 2,
+      bevelSegments: profile.tier === 'low' ? 1 : 2,
       steps: 1,
       bevelSize: 0.025,
       bevelThickness: 0.025,
-      curveSegments: 28,
+      curveSegments: profile.tier === 'low' ? 18 : 28,
     });
     bracketGeo.center();
     geometriesToDispose.push(bracketGeo);
@@ -223,12 +242,13 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
 
     // Part 6: Primary precision copper orbital ring + machined cardinal collars
     const ringPrimaryGroup = new THREE.Group();
-    const ringPrimaryGeo = new THREE.TorusGeometry(2.05, 0.028, 16, 96);
+    const ringSegments = profile.tier === 'low' ? 56 : 96;
+    const ringPrimaryGeo = new THREE.TorusGeometry(2.05, 0.028, 12, ringSegments);
     geometriesToDispose.push(ringPrimaryGeo);
     const ringPrimary = new THREE.Mesh(ringPrimaryGeo, brushedCopperMat);
     ringPrimaryGroup.add(ringPrimary);
 
-    const collarGeo = new THREE.CylinderGeometry(0.065, 0.065, 0.16, 16);
+    const collarGeo = new THREE.CylinderGeometry(0.065, 0.065, 0.16, 12);
     geometriesToDispose.push(collarGeo);
     for (let i = 0; i < 4; i++) {
       const angle = (i * Math.PI) / 2;
@@ -242,7 +262,7 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
 
     // Part 7: Secondary obsidian gimbal ring
     const ringSecondaryGroup = new THREE.Group();
-    const ringSecondaryGeo = new THREE.TorusGeometry(2.48, 0.018, 12, 96);
+    const ringSecondaryGeo = new THREE.TorusGeometry(2.48, 0.018, 10, ringSegments);
     geometriesToDispose.push(ringSecondaryGeo);
     const ringSecondary = new THREE.Mesh(ringSecondaryGeo, brushedObsidianMat);
     ringSecondaryGroup.add(ringSecondary);
@@ -279,8 +299,7 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
     });
     sculptureGroup.add(satellitesGroup);
 
-    // Part 9: InstancedMesh atmospheric ember & ash particles
-    const PARTICLE_COUNT = 150;
+    // Part 9: InstancedMesh atmospheric ember & ash particles (scaled smoothly by tier)
     const particleGeo = new THREE.OctahedronGeometry(0.032, 0);
     geometriesToDispose.push(particleGeo);
     const particleMat = new THREE.MeshStandardMaterial({
@@ -292,7 +311,7 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
     });
     materialsToDispose.push(particleMat);
 
-    const particles = new THREE.InstancedMesh(particleGeo, particleMat, PARTICLE_COUNT);
+    const particles = new THREE.InstancedMesh(particleGeo, particleMat, particleCount);
     particles.frustumCulled = false;
 
     const particleData: {
@@ -304,7 +323,7 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
       scale: number;
     }[] = [];
 
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
+    for (let i = 0; i < particleCount; i++) {
       const radius = 2.6 + Math.random() * 5.8;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
@@ -327,7 +346,6 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
       _dummy.updateMatrix();
       particles.setMatrixAt(i, _dummy.matrix);
 
-      // Mix subtle charcoal/silver motes with warm ember sparks
       const isEmber = i % 3 === 0;
       _tempColor.setHex(isEmber ? 0xff6b35 : 0x6b6b73);
       particles.setColorAt(i, _tempColor);
@@ -336,35 +354,48 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
     if (particles.instanceColor) particles.instanceColor.needsUpdate = true;
     scene.add(particles);
 
-    // Pre-warm shaders on real GPUs
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
 
-    // Pointer parallax state
+    // Pointer parallax state (only updated when scene is active)
     const pointer = { x: 0, y: 0 };
     const smoothedPointer = { x: 0, y: 0 };
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (!activeRef.current) return;
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
+    let resizeTimer = 0;
     const handleResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (!container || isDisposed) return;
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        if (prefersReducedMotion && activeRef.current) {
+          renderFrame(0.016, 0.5);
+        }
+      }, 120);
     };
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
-    // Animation loop with software WebGL fenceSync pacing
+    // Animation loop with visibility/occlusion pausing + adaptive frame-budget pacing
     let frameId = 0;
     let isDisposed = false;
-    const clock = new THREE.Clock();
+    let isLoopRunning = false;
+    let elapsedTime = 0;
+    let lastTimestamp = performance.now();
+    let lastRenderTimestamp = 0;
+    let sampledFrames = 0;
+    let avgFrameMs = 16.6;
+    let steppedDownRuntime = profile.tier === 'low';
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -397,7 +428,6 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
       const isDesktop = window.innerWidth >= 1024;
       const scrollP = scrollProgressRef.current;
 
-      // Target framing shifts smoothly from centered intro to asymmetric hero anchor
       const targetX = isHero ? (isDesktop ? 1.85 : 0) : 0;
       const targetY = isHero ? (isDesktop ? 0.05 : -0.35) - scrollP * 1.4 : 0.1;
       const targetZ = isHero ? (isDesktop ? 7.6 : 8.8) + scrollP * 1.8 : 6.6;
@@ -443,8 +473,7 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
           s.position.y = satelliteConfigs[i].pos[1] + Math.sin(elapsed * 0.9 + i * 1.4) * 0.18;
         }
 
-        // Gently drift atmospheric particles
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
+        for (let i = 0; i < particleCount; i++) {
           const p = particleData[i];
           const py = p.baseY + Math.sin(elapsed * p.speed + p.phase) * 0.28;
           const px = p.baseX + Math.cos(elapsed * p.speed * 0.7 + p.phase) * 0.18;
@@ -460,48 +489,95 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
       renderer.render(scene, camera);
     }
 
-    // If reduced motion is requested, render a crisp static frame (and re-render on resize/mode change)
-    if (prefersReducedMotion) {
-      renderFrame(0.016, 0.5);
-      const staticInterval = window.setInterval(() => {
-        if (!isDisposed) renderFrame(0.05, 0.5);
-      }, 250);
-      return () => {
-        isDisposed = true;
-        window.clearInterval(staticInterval);
-        window.removeEventListener('pointermove', handlePointerMove);
-        window.removeEventListener('resize', handleResize);
-        geometriesToDispose.forEach((g) => g.dispose());
-        materialsToDispose.forEach((m) => m.dispose());
-        envTarget.dispose();
-        renderer.dispose();
-        if (renderer.domElement.parentNode === container) {
-          container.removeChild(renderer.domElement);
-        }
-      };
+    function stopLoop() {
+      isLoopRunning = false;
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
     }
 
-    function tick() {
+    function tick(now: number) {
       if (isDisposed) return;
-      const dt = clock.getDelta();
-      const elapsed = clock.getElapsedTime();
-      renderFrame(dt, elapsed);
+
+      // Completely halt WebGL rendering while occluded below Hero or when tab is hidden
+      if (!activeRef.current || document.visibilityState === 'hidden') {
+        isLoopRunning = false;
+        return;
+      }
+
+      const frameIntervalMs = dynamicTargetFps < 60 ? 1000 / dynamicTargetFps : 0;
+      if (frameIntervalMs > 0 && now - lastRenderTimestamp < frameIntervalMs - 2) {
+        frameId = requestAnimationFrame(tick);
+        return;
+      }
+
+      const deltaMs = Math.max(0, Math.min(now - lastTimestamp, 100));
+      lastTimestamp = now;
+      lastRenderTimestamp = now;
+
+      // Runtime adaptive step-down if actual frame times exceed budget (e.g. 4x/6x throttled CPU or weak GPU)
+      if (!steppedDownRuntime && !isSoftwareGl && sampledFrames < 40) {
+        sampledFrames += 1;
+        avgFrameMs = avgFrameMs * 0.85 + deltaMs * 0.15;
+        if (sampledFrames >= 24 && avgFrameMs > 36) {
+          steppedDownRuntime = true;
+          dynamicTargetFps = 30;
+          renderer.setPixelRatio(1);
+          renderer.shadowMap.enabled = false;
+          keyLight.castShadow = false;
+        }
+      }
+
+      const dt = deltaMs / 1000;
+      elapsedTime += dt;
+      renderFrame(dt, elapsedTime);
 
       if (isSoftwareGl) {
-        afterDraw(tick);
+        afterDraw(() => {
+          if (!isDisposed) tick(performance.now());
+        });
       } else {
         frameId = requestAnimationFrame(tick);
       }
     }
 
-    tick();
+    function startOrResumeLoop() {
+      if (isDisposed || !activeRef.current || document.visibilityState === 'hidden') return;
+      if (prefersReducedMotion) {
+        renderFrame(0.016, 0.5);
+        return;
+      }
+      if (isLoopRunning) return;
+      isLoopRunning = true;
+      lastTimestamp = performance.now();
+      frameId = requestAnimationFrame(tick);
+    }
+
+    resumeLoopRef.current = startOrResumeLoop;
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        stopLoop();
+      } else if (activeRef.current) {
+        startOrResumeLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Render initial frame immediately (and run loop if not reduced-motion)
+    if (prefersReducedMotion) {
+      renderFrame(0.016, 0.5);
+    } else {
+      startOrResumeLoop();
+    }
 
     return () => {
       isDisposed = true;
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
+      resumeLoopRef.current = null;
+      stopLoop();
+      window.clearTimeout(resizeTimer);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       geometriesToDispose.forEach((g) => g.dispose());
       materialsToDispose.forEach((m) => m.dispose());
       envTarget.dispose();
@@ -513,7 +589,6 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
   }, [scrollProgressRef]);
 
   if (webglUnavailable) {
-    // Graceful non-WebGL architectural fallback sculpture
     return (
       <div
         aria-hidden="true"
@@ -574,3 +649,6 @@ export default function Scene3D({ mode, scrollProgressRef }: Scene3DProps) {
     />
   );
 }
+
+const Scene3D = memo(Scene3DComponent);
+export default Scene3D;

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { BRAND } from '../data/portfolioData';
@@ -8,7 +8,7 @@ interface HeroSectionProps {
   onNavigate: (sectionId: string) => void;
 }
 
-export default function HeroSection({ entered, onNavigate }: HeroSectionProps) {
+function HeroSectionComponent({ entered, onNavigate }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -161,3 +161,6 @@ export default function HeroSection({ entered, onNavigate }: HeroSectionProps) {
     </section>
   );
 }
+
+const HeroSection = memo(HeroSectionComponent);
+export default HeroSection;

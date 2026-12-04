@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 
-export default function CustomCursor() {
+function CustomCursorComponent() {
   const ringRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
   const [label, setLabel] = useState<string>('');
@@ -16,25 +16,10 @@ export default function CustomCursor() {
     let ringX = -100;
     let ringY = -100;
     let rafId = 0;
-
-    const handleMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      setVisible(true);
-
-      const target = e.target as HTMLElement | null;
-      const interactive = target?.closest('[data-cursor]') as HTMLElement | null;
-      if (interactive) {
-        setLabel(interactive.getAttribute('data-cursor') || '');
-      } else {
-        setLabel('');
-      }
-    };
-
-    const handleLeave = () => setVisible(false);
-
-    window.addEventListener('mousemove', handleMove, { passive: true });
-    document.addEventListener('mouseleave', handleLeave);
+    let isRunning = false;
+    let isVisible = false;
+    let lastLabel = '';
+    let lastTarget: EventTarget | null = null;
 
     const tick = () => {
       ringX += (mouseX - ringX) * 0.18;
@@ -46,10 +31,66 @@ export default function CustomCursor() {
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
       }
-      rafId = requestAnimationFrame(tick);
+
+      // Stop rAF automatically once cursor ring settles — zero idle CPU cost while reading or scrolling
+      if (Math.abs(mouseX - ringX) > 0.15 || Math.abs(mouseY - ringY) > 0.15) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        ringX = mouseX;
+        ringY = mouseY;
+        if (ringRef.current) {
+          ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+        }
+        isRunning = false;
+      }
     };
 
-    tick();
+    const startLoop = () => {
+      if (!isRunning) {
+        isRunning = true;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const handleMove = (e: MouseEvent) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+
+      if (!isVisible) {
+        isVisible = true;
+        ringX = mouseX;
+        ringY = mouseY;
+        setVisible(true);
+      }
+
+      if (e.target !== lastTarget) {
+        lastTarget = e.target;
+        const target = e.target as HTMLElement | null;
+        const interactive = target?.closest('[data-cursor]') as HTMLElement | null;
+        const nextLabel = interactive ? interactive.getAttribute('data-cursor') || '' : '';
+        if (nextLabel !== lastLabel) {
+          lastLabel = nextLabel;
+          setLabel(nextLabel);
+        }
+      }
+
+      startLoop();
+    };
+
+    const handleLeave = () => {
+      if (isVisible) {
+        isVisible = false;
+        setVisible(false);
+      }
+      if (lastLabel !== '') {
+        lastLabel = '';
+        setLabel('');
+      }
+      lastTarget = null;
+    };
+
+    window.addEventListener('mousemove', handleMove, { passive: true });
+    document.addEventListener('mouseleave', handleLeave);
 
     return () => {
       cancelAnimationFrame(rafId);
@@ -67,7 +108,7 @@ export default function CustomCursor() {
     >
       <div
         ref={ringRef}
-        className={`fixed left-0 top-0 flex items-center justify-center rounded-full border transition-[width,height,background-color,border-color,opacity] duration-200 ${
+        className={`fixed left-0 top-0 flex items-center justify-center rounded-full border transition-[transform,background-color,border-color,opacity] duration-200 ${
           visible ? 'opacity-100' : 'opacity-0'
         } ${
           hasLabel
@@ -90,3 +131,6 @@ export default function CustomCursor() {
     </div>
   );
 }
+
+const CustomCursor = memo(CustomCursorComponent);
+export default CustomCursor;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
@@ -10,7 +10,7 @@ interface ServicesSectionProps {
   onInquireService: (serviceTitle: string) => void;
 }
 
-function ServiceBlueprint({ service }: { service: ServiceItem }) {
+const ServiceBlueprint = memo(function ServiceBlueprint({ service }: { service: ServiceItem }) {
   return (
     <div className="relative h-full min-h-[280px] sm:min-h-[340px] flex flex-col justify-between border border-white/[0.08] bg-[#111111] p-6 sm:p-8 overflow-hidden">
       {/* Subtle warm radial corner light */}
@@ -137,9 +137,9 @@ function ServiceBlueprint({ service }: { service: ServiceItem }) {
       </div>
     </div>
   );
-}
+});
 
-export default function ServicesSection({ onInquireService }: ServicesSectionProps) {
+function ServicesSectionComponent({ onInquireService }: ServicesSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -300,3 +300,6 @@ export default function ServicesSection({ onInquireService }: ServicesSectionPro
     </section>
   );
 }
+
+const ServicesSection = memo(ServicesSectionComponent);
+export default ServicesSection;

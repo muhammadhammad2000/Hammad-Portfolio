@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -13,7 +13,7 @@ interface WorkSectionProps {
   onSelectProject: (project: ProjectItem) => void;
 }
 
-function ProjectCard({
+const ProjectCard = memo(function ProjectCard({
   project,
   onSelect,
   wide = false,
@@ -41,14 +41,20 @@ function ProjectCard({
         className="relative block aspect-video w-full overflow-hidden bg-[#0B0B0B] p-2 sm:p-3 text-left cursor-pointer border-b border-white/[0.06]"
       >
         {!imgError ? (
-          <img
-            src={project.image}
-            alt={project.imageAlt}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setImgError(true)}
-            className="h-full w-full object-contain object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-          />
+          <picture className="block h-full w-full">
+            {project.imageWebp && <source srcSet={project.imageWebp} type="image/webp" />}
+            <img
+              src={project.image}
+              alt={project.imageAlt}
+              width={1376}
+              height={768}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className="h-full w-full object-contain object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+            />
+          </picture>
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#191919] to-[#080808] p-8 text-center">
             <span className="font-mono text-xs tracking-[0.2em] uppercase text-[#FF5A1F]">
@@ -106,14 +112,14 @@ function ProjectCard({
       </div>
     </article>
   );
-}
+});
 
-export default function WorkSection({ onSelectProject }: WorkSectionProps) {
+function WorkSectionComponent({ onSelectProject }: WorkSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const pinContainerRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const galleryProgressBarRef = useRef<HTMLDivElement | null>(null);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('All');
-  const [galleryProgress, setGalleryProgress] = useState(0);
   const [mobileSlideIndex, setMobileSlideIndex] = useState(0);
 
   const filteredProjects = useMemo(() => {
@@ -186,15 +192,21 @@ export default function WorkSection({ onSelectProject }: WorkSectionProps) {
           start: 'top top',
           end: () => `+=${Math.max(600, getScrollAmount() * 1.1)}`,
           pin: true,
-          scrub: 0.85,
+          scrub: 0.7,
           invalidateOnRefresh: true,
+          onToggle: (self) => {
+            trackEl.style.willChange = self.isActive ? 'transform' : 'auto';
+          },
           onUpdate: (self) => {
-            setGalleryProgress(self.progress);
+            if (galleryProgressBarRef.current) {
+              galleryProgressBarRef.current.style.transform = `scaleX(${Math.max(0.08, self.progress)})`;
+            }
           },
         },
       });
 
       return () => {
+        trackEl.style.willChange = 'auto';
         tween.scrollTrigger?.kill();
         tween.kill();
       };
@@ -283,7 +295,7 @@ export default function WorkSection({ onSelectProject }: WorkSectionProps) {
             <div className="w-full lg:overflow-visible">
               <div
                 ref={trackRef}
-                className="flex flex-row overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none no-scrollbar gap-4 sm:gap-6 lg:gap-10 pb-2 lg:pb-0 will-change-transform lg:pl-[max(0px,calc((100%-1260px)/2))]"
+                className="flex flex-row overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none no-scrollbar gap-4 sm:gap-6 lg:gap-10 pb-2 lg:pb-0 lg:pl-[max(0px,calc((100%-1260px)/2))]"
               >
                 {filteredProjects.map((project) => (
                   <ProjectCard
@@ -352,8 +364,9 @@ export default function WorkSection({ onSelectProject }: WorkSectionProps) {
                 <span className="font-mono text-xs tabular-nums text-[#FF8A45]">01</span>
                 <div className="h-[2px] flex-1 bg-white/[0.1] overflow-hidden">
                   <div
-                    className="h-full bg-[#FF5A1F] origin-left transition-transform duration-100"
-                    style={{ transform: `scaleX(${Math.max(0.08, galleryProgress)})` }}
+                    ref={galleryProgressBarRef}
+                    className="h-full bg-[#FF5A1F] origin-left"
+                    style={{ transform: 'scaleX(0.08)' }}
                   />
                 </div>
                 <span className="font-mono text-xs tabular-nums text-[#929292]">
@@ -400,3 +413,6 @@ export default function WorkSection({ onSelectProject }: WorkSectionProps) {
     </section>
   );
 }
+
+const WorkSection = memo(WorkSectionComponent);
+export default WorkSection;

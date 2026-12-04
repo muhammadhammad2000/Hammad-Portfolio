@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROCESS_STEPS } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function ProcessSection() {
+function ProcessSectionComponent() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const progressLineRef = useRef<HTMLDivElement | null>(null);
 
@@ -144,3 +144,6 @@ export default function ProcessSection() {
     </section>
   );
 }
+
+const ProcessSection = memo(ProcessSectionComponent);
+export default ProcessSection;

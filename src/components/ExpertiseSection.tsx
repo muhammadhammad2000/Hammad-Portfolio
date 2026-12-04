@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { SKILL_NODES, type SkillNode } from '../data/portfolioData';
 
 const GROUPS = ['All', 'Core Front-End', 'WordPress Ecosystem', 'Motion & Workflow'] as const;
 type GroupFilter = (typeof GROUPS)[number];
 
-export default function ExpertiseSection() {
+function ExpertiseSectionComponent() {
   const [selectedId, setSelectedId] = useState<string>('javascript');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [groupFilter, setGroupFilter] = useState<GroupFilter>('All');
@@ -280,3 +280,6 @@ export default function ExpertiseSection() {
     </section>
   );
 }
+
+const ExpertiseSection = memo(ExpertiseSectionComponent);
+export default ExpertiseSection;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import {
   ArrowUp,
   ArrowUpRight,
@@ -108,7 +108,7 @@ function isValidOptionalUrl(raw: string): boolean {
   }
 }
 
-export default function ContactSection({
+function ContactSectionComponent({
   prefilledTopic,
   onBackToTop,
 }: ContactSectionProps) {
@@ -231,7 +231,6 @@ export default function ContactSection({
 
     const clientInformation = [
       `Full Name: ${trimmedName}`,
-      `Email Address: ${trimmedEmail}`,
       `Phone / WhatsApp: ${trimmedPhone || 'Not provided'}`,
       `Company / Business Name: ${trimmedCompany || 'Not provided'}`,
     ].join('\n');
@@ -263,6 +262,7 @@ export default function ContactSection({
           access_key: accessKey,
           from_name: 'Hammad Portfolio',
           subject: `New Project Inquiry | Hammad Portfolio — ${trimmedProjectType}`,
+          email: trimmedEmail,
           replyto: trimmedEmail,
           botcheck: false,
           'Client Information': clientInformation,
@@ -831,7 +831,10 @@ export default function ContactSection({
                       <img
                         src={BRAND.aboutPortrait}
                         alt={BRAND.aboutPortraitAlt}
+                        width={876}
+                        height={1200}
                         loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         onError={() => setAvatarError(true)}
                         className="h-full w-full object-cover object-top"
@@ -1005,3 +1008,6 @@ export default function ContactSection({
     </footer>
   );
 }
+
+const ContactSection = memo(ContactSectionComponent);
+export default ContactSection;

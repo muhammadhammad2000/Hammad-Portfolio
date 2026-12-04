@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { X, ArrowUpRight, Check } from 'lucide-react';
 import type { ProjectItem } from '../data/portfolioData';
 
@@ -8,7 +8,7 @@ interface ProjectModalProps {
   onInquireProject: (projectTitle: string) => void;
 }
 
-export default function ProjectModal({
+function ProjectModalComponent({
   project,
   onClose,
   onInquireProject,
@@ -63,13 +63,19 @@ export default function ProjectModal({
         {/* High-Resolution Showcase Frame — uncropped 16:9 display */}
         <div className="relative aspect-video max-h-[56vh] w-full overflow-hidden bg-[#0B0B0B] p-2 sm:p-4 border-b border-white/[0.08]">
           {!imgError ? (
-            <img
-              src={project.image}
-              alt={project.imageAlt}
-              referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
-              className="h-full w-full object-contain object-center"
-            />
+            <picture className="block h-full w-full">
+              {project.imageWebp && <source srcSet={project.imageWebp} type="image/webp" />}
+              <img
+                src={project.image}
+                alt={project.imageAlt}
+                width={1376}
+                height={768}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className="h-full w-full object-contain object-center"
+              />
+            </picture>
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center bg-[#141414] p-8 text-center">
               <span className="font-mono text-xs tracking-[0.2em] uppercase text-[#FF5A1F]">
@@ -148,3 +154,6 @@ export default function ProjectModal({
     </div>
   );
 }
+
+const ProjectModal = memo(ProjectModalComponent);
+export default ProjectModal;
