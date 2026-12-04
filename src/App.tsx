@@ -113,6 +113,9 @@ export default function App() {
     setScrollProgress(0);
     setActiveSection('home');
     setEntered(true);
+    window.requestAnimationFrame(() => {
+      resetScrollToTop();
+    });
   }, [resetScrollToTop, unlockDocumentScroll]);
 
   // Synchronize Lenis smooth scrolling cleanly with GSAP ScrollTrigger

@@ -9,8 +9,16 @@ import {
   Send,
   Mail,
   Phone,
+  Loader2,
+  ChevronDown,
 } from 'lucide-react';
-import { BRAND, PROJECT_TYPES } from '../data/portfolioData';
+import {
+  BRAND,
+  CONTACT_METHODS,
+  PROJECT_BUDGETS,
+  PROJECT_TIMELINES,
+  PROJECT_TYPES,
+} from '../data/portfolioData';
 import { SocialBrandIcon } from './SocialIcons';
 
 interface ContactSectionProps {
@@ -21,71 +29,150 @@ interface ContactSectionProps {
 interface FormValues {
   name: string;
   email: string;
+  phone: string;
+  company: string;
+  websiteUrl: string;
   projectType: string;
+  budget: string;
+  timeline: string;
+  preferredContactMethod: string;
+  referenceUrl: string;
   message: string;
 }
 
 interface FormErrors {
   name?: string;
   email?: string;
+  phone?: string;
+  websiteUrl?: string;
   projectType?: string;
+  budget?: string;
+  timeline?: string;
+  referenceUrl?: string;
   message?: string;
+}
+
+const INITIAL_VALUES: FormValues = {
+  name: '',
+  email: '',
+  phone: '',
+  company: '',
+  websiteUrl: '',
+  projectType: '',
+  budget: '',
+  timeline: '',
+  preferredContactMethod: '',
+  referenceUrl: '',
+  message: '',
+};
+
+function mapTopicToProjectType(topic: string): string {
+  const lower = topic.toLowerCase();
+  if (lower.includes('elementor')) return 'Elementor Website';
+  if (lower.includes('wordpress')) return 'WordPress Website';
+  if (lower.includes('commerce') || lower.includes('woocommerce')) return 'E-commerce / WooCommerce';
+  if (lower.includes('landing')) return 'Landing Page';
+  if (lower.includes('optimization') || lower.includes('speed')) return 'Website Speed Optimization';
+  if (lower.includes('front-end') || lower.includes('frontend') || lower.includes('react') || lower.includes('ui') || lower.includes('interactive')) {
+    return 'React / Frontend Development';
+  }
+  if (lower.includes('redesign')) return 'Website Redesign';
+  if (lower.includes('bug') || lower.includes('maintenance')) return 'Bug Fixing / Website Maintenance';
+  if (lower.includes('web') || lower.includes('corporate')) return 'Custom Website Development';
+  return '';
+}
+
+function isValidOptionalUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      parsed.hostname.includes('.') &&
+      !parsed.hostname.startsWith('.') &&
+      !parsed.hostname.endsWith('.')
+    );
+  } catch {
+    return false;
+  }
 }
 
 export default function ContactSection({
   prefilledTopic,
   onBackToTop,
 }: ContactSectionProps) {
-  const [values, setValues] = useState<FormValues>({
-    name: '',
-    email: '',
-    projectType: PROJECT_TYPES[0],
-    message: '',
-  });
+  const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
-  const [honeypot, setHoneypot] = useState('');
+  const [botcheck, setBotcheck] = useState(false);
 
   const submittingRef = useRef(false);
-  const formStartedAtRef = useRef<number>(Date.now());
 
   useEffect(() => {
     if (!prefilledTopic) return;
+    const mappedType = mapTopicToProjectType(prefilledTopic);
     setValues((prev) => ({
       ...prev,
-      projectType:
-        PROJECT_TYPES.find((t) =>
-          t.toLowerCase().includes(prefilledTopic.toLowerCase().split(' ')[0])
-        ) ?? prev.projectType,
+      projectType: mappedType || prev.projectType,
       message:
         prev.message.trim().length === 0
           ? `Hi Hammad, I'd like to discuss a project related to ${prefilledTopic}.`
           : prev.message,
     }));
+    if (mappedType) {
+      setErrors((prev) => ({ ...prev, projectType: undefined }));
+    }
   }, [prefilledTopic]);
 
   const validate = (data: FormValues): FormErrors => {
     const next: FormErrors = {};
     const trimmedName = data.name.trim();
     const trimmedEmail = data.email.trim();
+    const trimmedPhone = data.phone.trim();
     const trimmedMessage = data.message.trim();
 
     if (trimmedName.length < 2 || trimmedName.length > 100) {
-      next.name = 'Please enter your name (2 to 100 characters).';
+      next.name = 'Please enter your full name (2 to 100 characters).';
     }
+
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     if (trimmedEmail.length > 254 || !emailPattern.test(trimmedEmail)) {
       next.email = 'Please provide a valid email address.';
     }
+
+    if (trimmedPhone && (trimmedPhone.length < 7 || trimmedPhone.length > 30 || !/^[+\d\s().-]+$/.test(trimmedPhone))) {
+      next.phone = 'Please enter a valid phone or WhatsApp number.';
+    }
+
+    if (!isValidOptionalUrl(data.websiteUrl)) {
+      next.websiteUrl = 'Please enter a valid website URL (e.g. https://example.com).';
+    }
+
     if (!data.projectType.trim()) {
       next.projectType = 'Please select a project type.';
     }
-    if (trimmedMessage.length < 15 || trimmedMessage.length > 3000) {
-      next.message = 'Please share a brief overview of your project (15 to 3000 characters).';
+
+    if (!data.budget.trim()) {
+      next.budget = 'Please select an estimated project budget.';
     }
+
+    if (!data.timeline.trim()) {
+      next.timeline = 'Please select an expected project timeline.';
+    }
+
+    if (!isValidOptionalUrl(data.referenceUrl)) {
+      next.referenceUrl = 'Please enter a valid reference or inspiration URL.';
+    }
+
+    if (trimmedMessage.length < 15 || trimmedMessage.length > 4000) {
+      next.message = 'Please share your project details (at least 15 characters).';
+    }
+
     return next;
   };
 
@@ -97,7 +184,23 @@ export default function ContactSection({
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
       setStatus('error');
-      setStatusMessage('Please review the highlighted fields before sending.');
+      setStatusMessage('Please review the highlighted fields before submitting your inquiry.');
+      return;
+    }
+
+    // Honeypot check — block automated spam bots cleanly
+    if (botcheck) {
+      setStatus('error');
+      setStatusMessage('Submission blocked by spam verification. Please refresh and try again.');
+      return;
+    }
+
+    const accessKey = BRAND.contact.web3formsAccessKey.trim();
+    if (!accessKey) {
+      setStatus('error');
+      setStatusMessage(
+        'Contact form submission is currently unavailable. Please email Hammaddeveloper2000@gmail.com directly.'
+      );
       return;
     }
 
@@ -105,61 +208,81 @@ export default function ContactSection({
     setStatus('submitting');
     setStatusMessage('');
 
-    const endpoint = BRAND.contact.formEndpoint.trim() || '/api/contact';
+    const trimmedName = values.name.trim();
+    const trimmedEmail = values.email.trim();
+    const trimmedPhone = values.phone.trim();
+    const trimmedCompany = values.company.trim();
+    const trimmedWebsiteUrl = values.websiteUrl.trim();
+    const trimmedProjectType = values.projectType.trim();
+    const trimmedBudget = values.budget.trim();
+    const trimmedTimeline = values.timeline.trim();
+    const trimmedPreferredContact = values.preferredContactMethod.trim();
+    const trimmedReferenceUrl = values.referenceUrl.trim();
+    const trimmedMessage = values.message.trim();
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
     try {
-      const res = await fetch(endpoint, {
+      const response = await fetch(BRAND.contact.web3formsEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
+        signal: controller.signal,
         body: JSON.stringify({
-          name: values.name.trim(),
-          email: values.email.trim(),
-          projectType: values.projectType.trim(),
-          message: values.message.trim(),
-          website: honeypot,
-          formStartedAt: formStartedAtRef.current,
+          access_key: accessKey,
+          subject: `New Freelance Project Inquiry — Hammad Portfolio (${trimmedProjectType})`,
+          from_name: 'Hammad Portfolio',
+          replyto: trimmedEmail,
+          botcheck: false,
+          'Full Name': trimmedName,
+          name: trimmedName,
+          email: trimmedEmail,
+          'Phone / WhatsApp': trimmedPhone || 'Not provided',
+          'Company / Business Name': trimmedCompany || 'Not provided',
+          'Website URL': trimmedWebsiteUrl || 'Not provided',
+          'Project Type': trimmedProjectType,
+          'Estimated Project Budget': trimmedBudget,
+          'Expected Project Timeline': trimmedTimeline,
+          'Preferred Contact Method': trimmedPreferredContact || 'Not specified',
+          'Reference / Inspiration URL': trimmedReferenceUrl || 'Not provided',
+          'Project Details': trimmedMessage,
         }),
       });
 
-      const contentType = res.headers.get('content-type') || '';
-      const isJson = contentType.toLowerCase().includes('application/json');
-      const data = isJson
-        ? ((await res.json().catch(() => null)) as { ok?: boolean; message?: string; error?: string } | null)
-        : null;
+      const data = (await response.json().catch(() => null)) as {
+        success?: boolean;
+        message?: string;
+      } | null;
 
-      const accepted = res.ok && (endpoint === '/api/contact' ? data?.ok === true : isJson ? data?.ok !== false : false);
-
-      if (!accepted) {
+      if (!response.ok || data?.success !== true) {
         setStatus('error');
         setStatusMessage(
-          data?.error ||
-            'Unable to send your message through the form server right now. Please try again shortly or email Hammaddeveloper2000@gmail.com directly.'
+          data?.message ||
+            'Unable to submit your project inquiry right now. Please try again shortly or email Hammaddeveloper2000@gmail.com directly.'
         );
         return;
       }
 
       setStatus('success');
       setStatusMessage(
-        data?.message ||
-          `Thank you, ${values.name.trim()}. Your message has been sent and Hammad will respond shortly.`
+        `Thank you, ${trimmedName}. Your project inquiry has been received and Hammad will get back to you shortly.`
       );
-      setValues({
-        name: '',
-        email: '',
-        projectType: PROJECT_TYPES[0],
-        message: '',
-      });
-      setHoneypot('');
-      formStartedAtRef.current = Date.now();
-    } catch {
+      setValues(INITIAL_VALUES);
+      setErrors({});
+      setBotcheck(false);
+    } catch (err) {
+      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
       setStatus('error');
       setStatusMessage(
-        'Could not reach the email delivery service. Please check your connection or email Hammaddeveloper2000@gmail.com directly.'
+        isTimeout
+          ? 'The request timed out. Please check your internet connection and try again, or email Hammaddeveloper2000@gmail.com directly.'
+          : 'Could not connect to the submission service. Please check your connection or email Hammaddeveloper2000@gmail.com directly.'
       );
     } finally {
+      window.clearTimeout(timeoutId);
       submittingRef.current = false;
     }
   };
@@ -173,6 +296,12 @@ export default function ContactSection({
       setCopiedEmail(false);
     }
   };
+
+  const inputBaseClass =
+    'w-full min-h-[48px] border bg-[#111111] px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-[#666666] transition-colors focus:border-[#FF5A1F] focus:outline-none';
+
+  const selectBaseClass =
+    'w-full min-h-[48px] appearance-none border bg-[#111111] pl-4 pr-10 py-3 text-sm transition-colors focus:border-[#FF5A1F] focus:outline-none cursor-pointer';
 
   return (
     <footer
@@ -207,45 +336,45 @@ export default function ContactSection({
           </h2>
 
           <p className="mt-8 max-w-xl text-base sm:text-lg leading-relaxed text-[#B3B3B3]">
-            Have an idea, a project, or an interesting challenge? Let&apos;s turn it into something
-            meaningful.
+            Have an idea, a project, or an interesting challenge? Share a few details below so I can
+            understand your goals and reply with a clear plan.
           </p>
         </div>
 
-        {/* Contact Grid: Validated Form + Editable Direct Details */}
+        {/* Contact Grid: Freelance Project Inquiry Form + Direct Profile Details */}
         <div className="mt-14 lg:mt-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-          {/* Interactive Contact Form */}
+          {/* Freelance Project Inquiry Form (Web3Forms) */}
           <form
             onSubmit={handleSubmit}
             noValidate
             className="lg:col-span-7 space-y-6"
-            aria-label="Project inquiry form"
+            aria-label="Freelance project inquiry form"
           >
-            {/* Hidden honeypot field for anti-spam protection */}
-            <div className="sr-only" aria-hidden="true">
-              <label htmlFor="contact-website">Website</label>
-              <input
-                id="contact-website"
-                name="website"
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                value={honeypot}
-                onChange={(e) => setHoneypot(e.target.value)}
-              />
-            </div>
+            {/* Official Web3Forms Honeypot Anti-Spam Field */}
+            <input
+              type="checkbox"
+              name="botcheck"
+              checked={botcheck}
+              onChange={(e) => setBotcheck(e.target.checked)}
+              tabIndex={-1}
+              aria-hidden="true"
+              className="hidden"
+            />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {/* Row 1: Full Name & Email Address */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
               <div>
                 <label
                   htmlFor="contact-name"
                   className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
                 >
-                  Name *
+                  Full Name <span className="text-[#FF5A1F]">*</span>
                 </label>
                 <input
                   id="contact-name"
+                  name="name"
                   type="text"
+                  required
                   autoComplete="name"
                   value={values.name}
                   onChange={(e) => {
@@ -254,7 +383,7 @@ export default function ContactSection({
                   }}
                   placeholder="Your full name"
                   aria-invalid={Boolean(errors.name)}
-                  className={`w-full border bg-[#111111] px-4 py-3.5 text-sm text-[#F5F5F5] placeholder:text-[#666666] transition-colors focus:border-[#FF5A1F] focus:outline-none ${
+                  className={`${inputBaseClass} ${
                     errors.name ? 'border-red-500/80' : 'border-white/[0.12]'
                   }`}
                 />
@@ -271,11 +400,13 @@ export default function ContactSection({
                   htmlFor="contact-email"
                   className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
                 >
-                  Email *
+                  Email Address <span className="text-[#FF5A1F]">*</span>
                 </label>
                 <input
                   id="contact-email"
+                  name="email"
                   type="email"
+                  required
                   autoComplete="email"
                   value={values.email}
                   onChange={(e) => {
@@ -284,7 +415,7 @@ export default function ContactSection({
                   }}
                   placeholder="you@domain.com"
                   aria-invalid={Boolean(errors.email)}
-                  className={`w-full border bg-[#111111] px-4 py-3.5 text-sm text-[#F5F5F5] placeholder:text-[#666666] transition-colors focus:border-[#FF5A1F] focus:outline-none ${
+                  className={`${inputBaseClass} ${
                     errors.email ? 'border-red-500/80' : 'border-white/[0.12]'
                   }`}
                 />
@@ -297,43 +428,320 @@ export default function ContactSection({
               </div>
             </div>
 
-            <div>
-              <label
-                htmlFor="contact-type"
-                className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
-              >
-                Project Type *
-              </label>
-              <select
-                id="contact-type"
-                value={values.projectType}
-                onChange={(e) => setValues((prev) => ({ ...prev, projectType: e.target.value }))}
-                className="w-full border border-white/[0.12] bg-[#111111] px-4 py-3.5 text-sm text-[#F5F5F5] transition-colors focus:border-[#FF5A1F] focus:outline-none"
-              >
-                {PROJECT_TYPES.map((type) => (
-                  <option key={type} value={type} className="bg-[#111111] text-[#F5F5F5]">
-                    {type}
-                  </option>
-                ))}
-              </select>
+            {/* Row 2: Phone / WhatsApp & Company / Business Name */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+              <div>
+                <label
+                  htmlFor="contact-phone"
+                  className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+                >
+                  Phone / WhatsApp <span className="text-[#666666]">(Optional)</span>
+                </label>
+                <input
+                  id="contact-phone"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  value={values.phone}
+                  onChange={(e) => {
+                    setValues((prev) => ({ ...prev, phone: e.target.value }));
+                    if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
+                  }}
+                  placeholder="+1 234 567 8900"
+                  aria-invalid={Boolean(errors.phone)}
+                  className={`${inputBaseClass} ${
+                    errors.phone ? 'border-red-500/80' : 'border-white/[0.12]'
+                  }`}
+                />
+                {errors.phone && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{errors.phone}</span>
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-company"
+                  className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+                >
+                  Company / Business <span className="text-[#666666]">(Optional)</span>
+                </label>
+                <input
+                  id="contact-company"
+                  name="company"
+                  type="text"
+                  autoComplete="organization"
+                  maxLength={120}
+                  value={values.company}
+                  onChange={(e) => setValues((prev) => ({ ...prev, company: e.target.value }))}
+                  placeholder="Your company or brand"
+                  className={`${inputBaseClass} border-white/[0.12]`}
+                />
+              </div>
             </div>
 
+            {/* Row 3: Project Type & Estimated Project Budget */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+              <div>
+                <label
+                  htmlFor="contact-type"
+                  className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+                >
+                  Project Type <span className="text-[#FF5A1F]">*</span>
+                </label>
+                <div className="relative">
+                  <select
+                    id="contact-type"
+                    name="projectType"
+                    required
+                    value={values.projectType}
+                    onChange={(e) => {
+                      setValues((prev) => ({ ...prev, projectType: e.target.value }));
+                      if (errors.projectType) setErrors((prev) => ({ ...prev, projectType: undefined }));
+                    }}
+                    aria-invalid={Boolean(errors.projectType)}
+                    className={`${selectBaseClass} ${
+                      values.projectType ? 'text-[#F5F5F5]' : 'text-[#777777]'
+                    } ${errors.projectType ? 'border-red-500/80' : 'border-white/[0.12]'}`}
+                  >
+                    <option value="" className="bg-[#111111] text-[#8A8A8A]">
+                      Select project type
+                    </option>
+                    {PROJECT_TYPES.map((type) => (
+                      <option key={type} value={type} className="bg-[#111111] text-[#F5F5F5]">
+                        {type}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8A8A]"
+                  />
+                </div>
+                {errors.projectType && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{errors.projectType}</span>
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-budget"
+                  className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+                >
+                  Estimated Budget <span className="text-[#FF5A1F]">*</span>
+                </label>
+                <div className="relative">
+                  <select
+                    id="contact-budget"
+                    name="budget"
+                    required
+                    value={values.budget}
+                    onChange={(e) => {
+                      setValues((prev) => ({ ...prev, budget: e.target.value }));
+                      if (errors.budget) setErrors((prev) => ({ ...prev, budget: undefined }));
+                    }}
+                    aria-invalid={Boolean(errors.budget)}
+                    className={`${selectBaseClass} ${
+                      values.budget ? 'text-[#F5F5F5]' : 'text-[#777777]'
+                    } ${errors.budget ? 'border-red-500/80' : 'border-white/[0.12]'}`}
+                  >
+                    <option value="" className="bg-[#111111] text-[#8A8A8A]">
+                      Select budget range
+                    </option>
+                    {PROJECT_BUDGETS.map((budget) => (
+                      <option key={budget} value={budget} className="bg-[#111111] text-[#F5F5F5]">
+                        {budget}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8A8A]"
+                  />
+                </div>
+                {errors.budget && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{errors.budget}</span>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Row 4: Expected Project Timeline & Preferred Contact Method */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+              <div>
+                <label
+                  htmlFor="contact-timeline"
+                  className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+                >
+                  Expected Timeline <span className="text-[#FF5A1F]">*</span>
+                </label>
+                <div className="relative">
+                  <select
+                    id="contact-timeline"
+                    name="timeline"
+                    required
+                    value={values.timeline}
+                    onChange={(e) => {
+                      setValues((prev) => ({ ...prev, timeline: e.target.value }));
+                      if (errors.timeline) setErrors((prev) => ({ ...prev, timeline: undefined }));
+                    }}
+                    aria-invalid={Boolean(errors.timeline)}
+                    className={`${selectBaseClass} ${
+                      values.timeline ? 'text-[#F5F5F5]' : 'text-[#777777]'
+                    } ${errors.timeline ? 'border-red-500/80' : 'border-white/[0.12]'}`}
+                  >
+                    <option value="" className="bg-[#111111] text-[#8A8A8A]">
+                      Select expected timeline
+                    </option>
+                    {PROJECT_TIMELINES.map((timeline) => (
+                      <option key={timeline} value={timeline} className="bg-[#111111] text-[#F5F5F5]">
+                        {timeline}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8A8A]"
+                  />
+                </div>
+                {errors.timeline && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{errors.timeline}</span>
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <span
+                  id="contact-method-label"
+                  className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+                >
+                  Preferred Contact <span className="text-[#666666]">(Optional)</span>
+                </span>
+                <div
+                  role="group"
+                  aria-labelledby="contact-method-label"
+                  className="grid grid-cols-3 gap-2"
+                >
+                  {CONTACT_METHODS.map((method) => {
+                    const selected = values.preferredContactMethod === method;
+                    return (
+                      <button
+                        key={method}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() =>
+                          setValues((prev) => ({
+                            ...prev,
+                            preferredContactMethod: prev.preferredContactMethod === method ? '' : method,
+                          }))
+                        }
+                        className={`min-h-[48px] border px-2 py-2.5 text-xs font-medium tracking-[0.06em] transition-colors cursor-pointer ${
+                          selected
+                            ? 'border-[#FF5A1F] bg-[#FF5A1F] text-[#080808] font-semibold'
+                            : 'border-white/[0.12] bg-[#111111] text-[#C8C8C8] hover:border-white/30 hover:text-[#F5F5F5]'
+                        }`}
+                      >
+                        {method}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Row 5: Website URL & Reference / Inspiration URL */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+              <div>
+                <label
+                  htmlFor="contact-website-url"
+                  className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+                >
+                  Website URL <span className="text-[#666666]">(Optional)</span>
+                </label>
+                <input
+                  id="contact-website-url"
+                  name="websiteUrl"
+                  type="url"
+                  inputMode="url"
+                  value={values.websiteUrl}
+                  onChange={(e) => {
+                    setValues((prev) => ({ ...prev, websiteUrl: e.target.value }));
+                    if (errors.websiteUrl) setErrors((prev) => ({ ...prev, websiteUrl: undefined }));
+                  }}
+                  placeholder="https://yourwebsite.com"
+                  aria-invalid={Boolean(errors.websiteUrl)}
+                  className={`${inputBaseClass} ${
+                    errors.websiteUrl ? 'border-red-500/80' : 'border-white/[0.12]'
+                  }`}
+                />
+                {errors.websiteUrl && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{errors.websiteUrl}</span>
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-reference-url"
+                  className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
+                >
+                  Reference / Inspiration URL <span className="text-[#666666]">(Optional)</span>
+                </label>
+                <input
+                  id="contact-reference-url"
+                  name="referenceUrl"
+                  type="url"
+                  inputMode="url"
+                  value={values.referenceUrl}
+                  onChange={(e) => {
+                    setValues((prev) => ({ ...prev, referenceUrl: e.target.value }));
+                    if (errors.referenceUrl) setErrors((prev) => ({ ...prev, referenceUrl: undefined }));
+                  }}
+                  placeholder="https://inspiration-site.com"
+                  aria-invalid={Boolean(errors.referenceUrl)}
+                  className={`${inputBaseClass} ${
+                    errors.referenceUrl ? 'border-red-500/80' : 'border-white/[0.12]'
+                  }`}
+                />
+                {errors.referenceUrl && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{errors.referenceUrl}</span>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Row 6: Project Details */}
             <div>
               <label
                 htmlFor="contact-message"
                 className="block font-mono text-[11px] tracking-[0.18em] uppercase text-[#A3A3A3] mb-2.5"
               >
-                Message *
+                Project Details <span className="text-[#FF5A1F]">*</span>
               </label>
               <textarea
                 id="contact-message"
+                name="message"
                 rows={5}
+                required
                 value={values.message}
                 onChange={(e) => {
                   setValues((prev) => ({ ...prev, message: e.target.value }));
                   if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
                 }}
-                placeholder="Tell me about your goals, timeline, and what you want to build..."
+                placeholder="Describe your website goals, key features, pages needed, or any technical requirements..."
                 aria-invalid={Boolean(errors.message)}
                 className={`w-full border bg-[#111111] px-4 py-3.5 text-sm leading-relaxed text-[#F5F5F5] placeholder:text-[#666666] transition-colors focus:border-[#FF5A1F] focus:outline-none resize-y ${
                   errors.message ? 'border-red-500/80' : 'border-white/[0.12]'
@@ -350,6 +758,7 @@ export default function ContactSection({
             {status === 'success' && (
               <div
                 role="status"
+                aria-live="polite"
                 className="flex items-start gap-3 border border-[#FF5A1F]/40 bg-[#14110F] p-4 text-sm text-[#F5F5F5]"
               >
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5A1F]" />
@@ -360,6 +769,7 @@ export default function ContactSection({
             {status === 'error' && statusMessage && (
               <div
                 role="alert"
+                aria-live="assertive"
                 className="flex items-start gap-3 border border-red-500/40 bg-red-950/20 p-4 text-sm text-red-200"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
@@ -372,10 +782,14 @@ export default function ContactSection({
                 type="submit"
                 disabled={status === 'submitting'}
                 data-cursor="SEND"
-                className="inline-flex items-center gap-3 bg-[#FF5A1F] px-8 py-4 text-xs font-semibold tracking-[0.22em] uppercase text-[#080808] transition-colors hover:bg-[#FF8A45] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex min-h-[48px] items-center gap-3 bg-[#FF5A1F] px-8 py-4 text-xs font-semibold tracking-[0.22em] uppercase text-[#080808] transition-colors hover:bg-[#FF8A45] disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <span>{status === 'submitting' ? 'Sending...' : 'Send Message'}</span>
-                <Send className="h-3.5 w-3.5" />
+                <span>{status === 'submitting' ? 'Sending Inquiry...' : 'Send Project Inquiry'}</span>
+                {status === 'submitting' ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-3.5 w-3.5" />
+                )}
               </button>
 
               <span className="text-xs text-[#737373]">

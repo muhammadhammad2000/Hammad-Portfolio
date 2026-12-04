@@ -99,13 +99,13 @@ export const BRAND = {
     phone: '+92 316 2934207',
     phoneHref: 'tel:+923162934207',
     /**
-     * FORM INTEGRATION:
-     * When left empty, submissions POST to the same-origin serverless endpoint `/api/contact`
-     * (active automatically on Vercel once RESEND_API_KEY and CONTACT_FROM_EMAIL are configured).
-     * For static-only hosting (such as GitHub Pages), set this to your deployed Vercel endpoint
-     * (e.g. "https://your-portfolio.vercel.app/api/contact").
+     * WEB3FORMS INTEGRATION (works on both Vercel and static GitHub Pages):
+     * Public Web3Forms Access Key (designed for client-side form submission).
+     * Can also be overridden via VITE_WEB3FORMS_ACCESS_KEY environment variable.
      */
-    formEndpoint: '',
+    web3formsEndpoint: 'https://api.web3forms.com/submit',
+    web3formsAccessKey:
+      import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '50588cb1-4822-44b2-a637-d8072e270764',
     socials: [
       {
         id: 'behance' as const,
@@ -557,10 +557,34 @@ export const JOURNAL_ENTRIES: JournalEntry[] = [
 ];
 
 export const PROJECT_TYPES = [
+  'WordPress Website',
+  'Elementor Website',
   'Custom Website Development',
-  'WordPress / Elementor Website',
-  'WooCommerce E-Commerce Store',
-  'Front-End & UI Implementation',
-  'Website Optimization & Fixes',
-  'Interactive Creative Experience',
-];
+  'Website Redesign',
+  'E-commerce / WooCommerce',
+  'Landing Page',
+  'Website Speed Optimization',
+  'Bug Fixing / Website Maintenance',
+  'React / Frontend Development',
+  'Other',
+] as const;
+
+export const PROJECT_BUDGETS = [
+  'Under $100',
+  '$100–$300',
+  '$300–$500',
+  '$500–$1,000',
+  '$1,000–$2,500',
+  '$2,500+',
+  'Not sure yet',
+] as const;
+
+export const PROJECT_TIMELINES = [
+  'ASAP',
+  'Within 1 week',
+  '2–4 weeks',
+  '1–2 months',
+  'Flexible / No fixed deadline',
+] as const;
+
+export const CONTACT_METHODS = ['Email', 'WhatsApp', 'Phone'] as const;
